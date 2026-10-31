@@ -128,6 +128,12 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 
 ---
 
+## Template Version
+
+The date in the `\ProvidesClass` line near the top of `njit_thesis.cls` is the template's version. The class writes it into each PDF's document properties, so anyone can see which version of the template a thesis was made with, without knowing LaTeX: in Adobe Acrobat Reader choose **File > Properties** and look at **Application**; in macOS Preview choose **Tools > Show Inspector** and look at **Content creator**; on the command line, run `pdfinfo main.pdf` and look at **Creator**. It reads, for example, "LaTeX with the NJIT thesis template, version 2026/10/31". Maintainers: change the date in `\def\njit@version` whenever you release a new version.
+
+---
+
 ## History
 
 Students and faculty of the NJIT Department of Mathematical Sciences have built and revised this template:

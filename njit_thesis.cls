@@ -34,7 +34,12 @@
 % Internal macros start with \njit@ so they cannot clash with packages.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{njit_thesis}[2026/10/23 NJIT Dissertation LaTeX class]
+% Template version: the date of the last change to the template, as
+% YYYY/MM/DD. Change it whenever a new version is released. It is printed in
+% the log and stored in the PDF's document properties (see \njit@pdfinfo),
+% so the GSO can tell which version of the template a student used.
+\def\njit@version{2026/10/31}
+\ProvidesClass{njit_thesis}[\njit@version\space NJIT Dissertation LaTeX class]
 
 % =============================================================
 % 1. Class options and base class
@@ -581,11 +586,18 @@
 % Copy the title and author into the PDF's document properties (used by
 % ProQuest, library catalogs, and screen readers) when hyperref is loaded.
 % Done here, not in the preamble, because \title and \author are set in
-% biography.tex, after \begin{document}.
+% biography.tex, after \begin{document}. The template version goes in the
+% Creator property (Acrobat's "Application", Preview's "Content creator"),
+% which also overrides any pdfcreator a student sets in the preamble. If
+% hyperref is not loaded, pdfTeX's \pdfinfo still records the version.
+\newcommand{\njit@pdfcreator}{LaTeX with the NJIT thesis template, version \njit@version}
 \newcommand{\njit@pdfinfo}{%
   \ifdefined\hypersetup
-    \hypersetup{pdftitle={\@title},pdfauthor={\@author}}%
-  \fi}
+    \hypersetup{pdftitle={\@title},pdfauthor={\@author},
+      pdfcreator={\njit@pdfcreator}}%
+  \else\ifdefined\pdfinfo
+    \pdfinfo{/Creator (\njit@pdfcreator)}%
+  \fi\fi}
 
 % 1. Abstract Page
 \newcommand{\makeabstract}{%
