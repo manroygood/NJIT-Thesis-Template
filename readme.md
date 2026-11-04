@@ -14,7 +14,9 @@ The template has two parts. The main folder holds a short **starter document** (
 2. In `biography.tex`, enter your title, name, degrees, and graduation date. In `approval.tex`, enter your advisor and committee.
 3. Replace the placeholder text in `abstract.tex` and `acknowledgment.tex`.
 4. Replace the text of `chapter1.tex`, `chapter2.tex`, and `appendix.tex` with your own, and add chapters as you need them. For anything more (a dedication, several appendices, a List of Symbols, theorems, algorithms), read the guide and copy what you need from `guide/`; Section 1.2 of the guide explains how.
-5. Compile again after every few changes, so an error is easy to locate. Section 1.4 of the guide explains the most common errors.
+5. Compile again after every few changes, so an error is easy to locate. Section 1.5 of the guide explains the most common errors.
+
+Let the template do the formatting: never type the bibliography, spacing, indentation, or headings by hand (Section 1.4 of the guide). If the GSO says something the template produced is formatted incorrectly, email the maintainer (see [Contributing](#contributing)) so it can be fixed in the template for everyone.
 
 For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.tex`.
 
