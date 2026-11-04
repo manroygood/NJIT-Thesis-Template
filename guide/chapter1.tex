@@ -102,8 +102,15 @@ The class file applies the GSO's formatting rules for you: margins, line spacing
 \item \textbf{Changing the class}: Do not edit \texttt{njit\_thesis.cls}, and do not load packages that change the page layout or the headings, such as \texttt{geometry}, \texttt{titlesec}, \texttt{fancyhdr}, or \texttt{tocloft}; they conflict with the class.
 \item \textbf{Reusing an old preamble}: Do not paste in the preamble or the front-matter files of an older NJIT template or of another student's thesis. Start from the starter document and bring over only your own text.
 \item \textbf{Typing numbers}: Refer to chapters, sections, equations, figures, tables, and pages with \verb+\label+ and \verb+\cref+, never by typing their numbers (\cref{sec:crossrefs}).
-\item \textbf{Ignoring warnings}: \LaTeX\ produces a PDF even when references show as ``??'' or lines run into the margin. Read the warnings in the log before you submit (\cref{sec:errors}).
+\item \textbf{Ignoring warnings}: \LaTeX\ produces a PDF even when references show as ``??'' or lines run into the margin. Read the warnings in the log before you submit (\cref{sec:errors}). On Overleaf, the button just right of \emph{Recompile} opens the logs (\cref{fig:overleaflogs}). Its badge shows how many errors and warnings the last compilation produced, and it is red when there is at least one error. Click the button to see each message, and click a message to jump to the line that caused it. When you compile on your own computer, the messages are in the editor's log or console window and in the file \texttt{main.log}.
 \end{itemize}
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{OverleafToolbar.png}
+\caption{The toolbar above the PDF in Overleaf. The red badge with the number 10, just right of \emph{Recompile}, counts the errors and warnings; click it to open the logs.}
+\label{fig:overleaflogs}
+\end{figure}
 If something still looks wrong, or the GSO tells you that something the template produced is not formatted correctly, do not work around it in your own files. Email the maintainer, Prof.~Goodman, at \href{mailto:goodman@njit.edu}{\texttt{goodman@njit.edu}}, with the GSO's comment and the page of your PDF that shows the problem. A problem in the template affects every student who uses it, so it is fixed once, in the template, and you receive the corrected files.
 
 \section{When Compiling Fails}
