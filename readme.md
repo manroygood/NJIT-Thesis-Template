@@ -56,7 +56,7 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
 latexmk -pdf main.tex
 ```
 
-Run it in the main folder for your thesis, or in `guide/` to build the guide, which finds the class file and settings in the folder above. `latexmk` runs `pdflatex` and `biber` as many times as needed for the citations, cross-references, and page numbers to settle.
+Run it in the main folder for your thesis, or run `latexmk -pdf NJIT-Thesis-Guide.tex` in `guide/` to build the guide, which finds the class file and settings in the folder above. `latexmk` runs `pdflatex` and `biber` as many times as needed for the citations, cross-references, and page numbers to settle.
 
 ### Manual compilation
 
@@ -75,7 +75,7 @@ pdflatex main.tex
 
 ### TeXShop, TeXstudio, and VS Code
 
-Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and several other editors) to compile `main.tex` whichever file is open. Keep this line in every file, including new ones. `main.tex` also has `% !TEX TS-program = pdflatexmk`, which makes TeXShop compile with `latexmk`. In other editors, choose pdfLaTeX and Biber, or `latexmk`.
+Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and several other editors) to compile `main.tex` whichever file is open. Keep this line in every file, including new ones. The files in `guide/` name `NJIT-Thesis-Guide.tex` instead; change it to `main.tex` in any file you copy into the main folder. `main.tex` also has `% !TEX TS-program = pdflatexmk`, which makes TeXShop compile with `latexmk`. In other editors, choose pdfLaTeX and Biber, or `latexmk`.
 
 ---
 
@@ -105,7 +105,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 ├── appendix.tex            # A single appendix
 ├── Graphics/               # Images for your figures
 └── guide/                  # The guide: a full dissertation that explains the template
-    ├── main.tex            # Its master file
+    ├── NJIT-Thesis-Guide.tex  # Its master file; compiles to NJIT-Thesis-Guide.pdf
     ├── references.bib      # Sample bibliography, one entry of each common type
     ├── abstract.tex, approval.tex, biography.tex, dedication.tex, acknowledgment.tex
     ├── listofsymbols.tex   # List of Symbols
@@ -120,7 +120,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
     ├── appendixB.tex       # Appendix B: citation styles
     ├── appendixC.tex       # Appendix C: the packages and their options
     ├── appendixD.tex       # Appendix D: the template's files
-    ├── appendix.tex        # Alternative: a single appendix (see guide/main.tex)
+    ├── appendix.tex        # Alternative: a single appendix (see guide/NJIT-Thesis-Guide.tex)
     ├── supplementary.tex   # Last appendix: list of supplementary files
     ├── appendix-rules.tex  # Shared text, \input by appendix.tex and appendixA.tex
     ├── appendix-demo.tex   # Shared equations, figures, and table, \input by the same two

@@ -1,4 +1,4 @@
-% !TEX root = main.tex
+% !TEX root = NJIT-Thesis-Guide.tex
 % Chapter 1: what to do first, the files you edit, how to compile, and what
 % to do when compiling fails.
 %
@@ -39,7 +39,7 @@ You edit only a few of the template's files, all in its main folder; \cref{app:f
 \item Enter your title, name, degree, department, and graduation date in \texttt{biography.tex}, and your advisor and committee in \texttt{approval.tex}. The class prints them on every page that needs them.
 \item Replace the placeholder text of the abstract and the acknowledgments, in the files named after them. For a dedication, copy \texttt{guide/dedication.tex} to the main folder and uncomment its line in \texttt{main.tex}.
 \item For a List of Symbols or a Glossary of Terms, copy \texttt{guide/listofsymbols.tex} or \texttt{guide/listofdefinitions.tex} to the main folder, replace the example entries, and uncomment the matching lines in \texttt{main.tex}.
-\item The starter has a single appendix, \texttt{appendix.tex}, printed as APPENDIX with no letter. For two or more appendices, follow \cref{app:appendixA} and this guide's \texttt{main.tex}. Delete the \verb+\input{appendix}+ line if you have no appendix.
+\item The starter has a single appendix, \texttt{appendix.tex}, printed as APPENDIX with no letter. For two or more appendices, follow \cref{app:appendixA} and this guide's \texttt{NJIT-Thesis-Guide.tex}. Delete the \verb+\input{appendix}+ line if you have no appendix.
 \item Write each chapter in its own file, \texttt{chapter1.tex}, \texttt{chapter2.tex}, and so on, and list them with \verb+\input+ in \texttt{main.tex}. While drafting, you can comment out finished chapters to compile faster. Start every new \texttt{.tex} file with the line \verb+% !TEX root = main.tex+ (\cref{subsec:editors}).
 \item Put your sources in \texttt{references.bib} and your images in the \texttt{Graphics/} folder of the main folder. Replace the starter's placeholder entries in \texttt{references.bib}; this guide's \texttt{guide/references.bib} has a model of each common entry type.
 \item Set the citation style for your discipline with the \texttt{style=} option on the \texttt{biblatex} line in \texttt{packages.tex}. \cref{tab:phd-styles} in \cref{sec:citestyles} lists the styles each program recommends, and \cref{ch:references} explains how to cite sources and build the bibliography.
@@ -51,7 +51,7 @@ For a master's thesis, add the \texttt{thesis} option to the \verb+\documentclas
 \end{verbatim}
 The title page then reads ``A Thesis'', the advisor is listed as ``Thesis Advisor'' on the approval page, and the copyright page is replaced by the blank page the GSO requires. In \texttt{biography.tex}, change \verb+\thisdegree+ to the full name of your master's degree, and if your degree is not a Master of Science, set the ``Degree:'' line of the Biographical Sketch with \verb+\degreelevel+. Two limits also change: a thesis abstract may be only one page long, where a dissertation abstract may be two, and a thesis committee needs at least three members, including the advisor, where a dissertation committee needs five. You should not need to edit the class file, \texttt{njit\_thesis.cls}.
 
-To compile this guide, run \verb+latexmk -pdf main.tex+ in the \texttt{guide/} folder, or open \texttt{guide/main.tex} in TeXShop. It finds the class file, \texttt{packages.tex}, \texttt{macros.tex}, and the citation styles in the main folder through the paths \verb+../njit_thesis+ and \verb+../packages+. On Overleaf, read the guide as a PDF instead, from \url{https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf}, because Overleaf expects the main file of a project in its top folder.
+To compile this guide, run \verb+latexmk -pdf NJIT-Thesis-Guide.tex+ in the \texttt{guide/} folder, or open \texttt{guide/NJIT-Thesis-Guide.tex} in TeXShop. It finds the class file, \texttt{packages.tex}, \texttt{macros.tex}, and the citation styles in the main folder through the paths \verb+../njit_thesis+ and \verb+../packages+. On Overleaf, read the guide as a PDF instead, from \url{https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf}, because Overleaf expects the main file of a project in its top folder.
 
 Keep your work safe from the first day. A lost laptop or an overwritten file a month before the deadline is a common disaster, and an easy one to prevent. Keep the folder under version control with Git (the free GitHub Desktop application is enough), or rely on Overleaf's history, and keep a second copy somewhere other than your own computer.
 
@@ -90,7 +90,7 @@ Every \texttt{.tex} file in the template begins with the line
 \begin{verbatim}
 % !TEX root = main.tex
 \end{verbatim}
-This comment tells TeXShop on a Mac, and several other editors, to compile \texttt{main.tex} whichever file is open, so you can compile while editing a chapter. Keep it in every file, including new ones you create. In \texttt{main.tex}, the line \verb+% !TEX TS-program = pdflatexmk+ tells TeXShop to compile with \texttt{latexmk}, which runs Biber when needed. In other editors, choose pdf\LaTeX\ as the engine and Biber as the bibliography tool, or choose \texttt{latexmk}: in TeXstudio, under \emph{Options}, \emph{Configure TeXstudio}, \emph{Build}; in VS Code, with the LaTeX Workshop extension, whose default recipe uses \texttt{latexmk}.
+This comment tells TeXShop on a Mac, and several other editors, to compile \texttt{main.tex} whichever file is open, so you can compile while editing a chapter. Keep it in every file, including new ones you create. The files in \texttt{guide/} name \texttt{NJIT-Thesis-Guide.tex}, this guide's main file, instead; when you copy one of them into the main folder, change that line to \texttt{main.tex}. In \texttt{main.tex}, the line \verb+% !TEX TS-program = pdflatexmk+ tells TeXShop to compile with \texttt{latexmk}, which runs Biber when needed. In other editors, choose pdf\LaTeX\ as the engine and Biber as the bibliography tool, or choose \texttt{latexmk}: in TeXstudio, under \emph{Options}, \emph{Configure TeXstudio}, \emph{Build}; in VS Code, with the LaTeX Workshop extension, whose default recipe uses \texttt{latexmk}.
 
 \section{When Compiling Fails}
 \label{sec:errors}

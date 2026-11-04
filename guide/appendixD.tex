@@ -1,4 +1,4 @@
-% !TEX root = main.tex
+% !TEX root = NJIT-Thesis-Guide.tex
 % APPENDIX D: the template's files. If you add or rename files, update the
 % tree and the descriptions below.
 
@@ -30,7 +30,7 @@ NJIT-Thesis-Template/
 |-- appendix.tex             A single appendix
 |-- Graphics/                Images for figures: PlotGood.pdf
 `-- guide/                   This guide
-    |-- main.tex             Its master file
+    |-- NJIT-Thesis-Guide.tex  Its master file
     |-- references.bib       Sample bibliography database
     |-- abstract.tex, approval.tex, biography.tex,
     |   dedication.tex, acknowledgment.tex
@@ -67,13 +67,13 @@ Compiling also creates \texttt{main.pdf} and a set of auxiliary files with the s
 \section{What Each File Contains}
 \label{sec:filedescriptions}
 
-Here is what each file contains and how to edit it. The files of the starter document and of this guide have the same names and the same roles; the starter's hold placeholder text.
+Here is what each file contains and how to edit it. The files of the starter document and of this guide have the same names and the same roles, except that this guide's main file is \texttt{NJIT-Thesis-Guide.tex}; the starter's files hold placeholder text.
 
 \begin{itemize}
 \emergencystretch=2.5em
   \item \texttt{njit\_thesis.cls}: The \LaTeX\ class file. It encapsulates all official NJIT Graduate Studies Office formatting rules, including 1.5-inch left margins for binding, 1.0-inch top/bottom/right margins, double line spacing for body text, centered bold uppercase chapter titles, multi-page continuation headers for the Table of Contents, Lists of Figures and Tables, and correct appendix handling. You should not need to edit this class file directly. The class also records its version, the date of its last change, in the PDF's document properties, so the Graduate Studies Office can see which version of the template you used: in Adobe Acrobat Reader, choose \emph{File}, then \emph{Properties}, and look at the \emph{Application} line.
 
-  \item \texttt{main.tex}: The master control document. It loads the class, includes packages and macros, sets the graphicspath, loads the front matter, and arranges the chapters and appendices via \verb+\input+ statements. The starter's \texttt{main.tex} has the optional parts (dedication, List of Algorithms, List of Symbols, Glossary of Terms) commented out; this guide's \texttt{guide/main.tex} uses all of them.
+  \item \texttt{main.tex}: The master control document. It loads the class, includes packages and macros, sets the graphicspath, loads the front matter, and arranges the chapters and appendices via \verb+\input+ statements. The starter's \texttt{main.tex} has the optional parts (dedication, List of Algorithms, List of Symbols, Glossary of Terms) commented out; this guide's \texttt{guide/NJIT-Thesis-Guide.tex} uses all of them.
 
   \item \texttt{packages.tex}: Loads optional \LaTeX\ packages (such as \texttt{tabularx}, \texttt{amsmath}, \texttt{amsthm}, the Times fonts \texttt{newtxtext} and \texttt{newtxmath}, \texttt{graphicx}, \texttt{subcaption}, \texttt{booktabs}, \texttt{xurl}, and \texttt{biblatex}). Add any packages your research needs there, before the \texttt{hyperref} line.
 
@@ -102,7 +102,7 @@ Here is what each file contains and how to edit it. The files of the starter doc
 
   \item \texttt{appendixA.tex} to \texttt{appendixD.tex}: The guide's four appendices, each starting with \verb+\chapter+: how appendices work, guides to the citation styles, the packages the template loads, and this list of files.
 
-  \item \texttt{appendix.tex}: A single appendix, which starts with \verb+\oneappendix+ instead of \verb+\chapter+. The starter uses it; in this guide it is the alternative to \texttt{appendixA.tex}, switched in \texttt{guide/main.tex}. Sample text shared with \texttt{appendixA.tex} lives in \texttt{appendix-rules.tex} and \texttt{appendix-demo.tex}, pulled in with \verb+\input+.
+  \item \texttt{appendix.tex}: A single appendix, which starts with \verb+\oneappendix+ instead of \verb+\chapter+. The starter uses it; in this guide it is the alternative to \texttt{appendixA.tex}, switched in \texttt{guide/NJIT-Thesis-Guide.tex}. Sample text shared with \texttt{appendixA.tex} lives in \texttt{appendix-rules.tex} and \texttt{appendix-demo.tex}, pulled in with \verb+\input+.
 
   \item \texttt{supplementary.tex}: The list of supplementary files uploaded to ProQuest with the dissertation, which the GSO asks for as the last appendix (\cref{app:supplementary} here). It lists the files in a \texttt{supplementaryfiles} table. Only in \texttt{guide/}; copy it to the main folder, with the \verb+\input+ line from \texttt{guide/main.tex}, if you upload supplementary files.
 
