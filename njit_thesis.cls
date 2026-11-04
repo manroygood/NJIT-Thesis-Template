@@ -251,15 +251,25 @@
   \fi
   \chaptermark{#1}%
   \@makechapterhead{#2}%
+  \par % see the note above \@makechapterhead
   \@afterheading}
 
 % Unnumbered chapters (\chapter*, used for References)
 \def\@schapter#1{%
   \njit@checktitle{chapter*}{#1}%
   \@makeschapterhead{#1}%
+  \par % see the note above \@makechapterhead
   \@afterheading}
 
 % Heading layout for numbered chapters (centered, bold, uppercase)
+% The first paragraph after a chapter heading is flush left (GSO), whether
+% or not a blank line separates it from \chapter or \label. Since LaTeX
+% 2024-11-01, the end of the center environment inside the heading group
+% redefines \par to cancel the flush-left setting, and that redefinition
+% now survives the group; a blank line before the text then triggers it and
+% indents the paragraph. \@chapter and \@schapter therefore call \par
+% right after the heading, which uses up the redefinition (in older LaTeX,
+% this \par does nothing), and only then call \@afterheading.
 \def\@makechapterhead#1{%
   {\parindent \z@ \normalfont
     \begin{center}\singlespacing
