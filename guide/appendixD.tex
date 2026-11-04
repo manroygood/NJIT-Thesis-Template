@@ -5,7 +5,7 @@
 \chapter{Files in the template}
 \label{app:filetree}
 
-The template is a folder of \LaTeX\ source files. Its main folder holds the class file, the shared settings, and the starter document in which you write your dissertation; the folder \texttt{sample/} holds this sample dissertation, which uses the class file and settings of the main folder. The tree below shows every file, grouped in the order \texttt{main.tex} reads them, and \cref{sec:filedescriptions} describes what each file contains.
+The template is a folder of \LaTeX\ source files. Its main folder holds the class file, the shared settings, and the starter document in which you write your dissertation; the folder \texttt{guide/} holds this guide, which uses the class file and settings of the main folder. The tree below shows every file, grouped in the order \texttt{main.tex} reads them, and \cref{sec:filedescriptions} describes what each file contains.
 
 {\setstretch{1}\footnotesize
 \begin{verbatim}
@@ -29,7 +29,7 @@ NJIT-Thesis-Template/
 |-- chapter2.tex             Chapter 2, with a figure
 |-- appendix.tex             A single appendix
 |-- Graphics/                Images for figures: PlotGood.pdf
-`-- sample/                  This sample dissertation
+`-- guide/                   This guide
     |-- main.tex             Its master file
     |-- references.bib       Sample bibliography database
     |-- abstract.tex, approval.tex, biography.tex,
@@ -50,7 +50,7 @@ NJIT-Thesis-Template/
     |-- supplementary.tex    List of supplementary files
     |-- appendix-rules.tex   Shared text, \input by appendix.tex
     |-- appendix-demo.tex      and appendixA.tex
-    |-- Graphics/            Images for the sample's figures
+    |-- Graphics/            Images for the guide's figures
     |       FancyA.jpg, FancyB.png, EberhardtHall.jpg,
     |       drop_cap_1.png, drop_cap_2.png,
     |       PlotBad.pdf, PlotGood.pdf, and their .tex sources
@@ -67,13 +67,13 @@ Compiling also creates \texttt{main.pdf} and a set of auxiliary files with the s
 \section{What Each File Contains}
 \label{sec:filedescriptions}
 
-Here is what each file contains and how to edit it. The files of the starter document and of this sample have the same names and the same roles; the starter's hold placeholder text.
+Here is what each file contains and how to edit it. The files of the starter document and of this guide have the same names and the same roles; the starter's hold placeholder text.
 
 \begin{itemize}
 \emergencystretch=2.5em
   \item \texttt{njit\_thesis.cls}: The \LaTeX\ class file. It encapsulates all official NJIT Graduate Studies Office formatting rules, including 1.5-inch left margins for binding, 1.0-inch top/bottom/right margins, double line spacing for body text, centered bold uppercase chapter titles, multi-page continuation headers for the Table of Contents, Lists of Figures and Tables, and correct appendix handling. You should not need to edit this class file directly. The class also records its version, the date of its last change, in the PDF's document properties, so the Graduate Studies Office can see which version of the template you used: in Adobe Acrobat Reader, choose \emph{File}, then \emph{Properties}, and look at the \emph{Application} line.
 
-  \item \texttt{main.tex}: The master control document. It loads the class, includes packages and macros, sets the graphicspath, loads the front matter, and arranges the chapters and appendices via \verb+\input+ statements. The starter's \texttt{main.tex} has the optional parts (dedication, List of Algorithms, List of Symbols, Glossary of Terms) commented out; this sample's \texttt{sample/main.tex} uses all of them.
+  \item \texttt{main.tex}: The master control document. It loads the class, includes packages and macros, sets the graphicspath, loads the front matter, and arranges the chapters and appendices via \verb+\input+ statements. The starter's \texttt{main.tex} has the optional parts (dedication, List of Algorithms, List of Symbols, Glossary of Terms) commented out; this guide's \texttt{guide/main.tex} uses all of them.
 
   \item \texttt{packages.tex}: Loads optional \LaTeX\ packages (such as \texttt{tabularx}, \texttt{amsmath}, \texttt{amsthm}, the Times fonts \texttt{newtxtext} and \texttt{newtxmath}, \texttt{graphicx}, \texttt{subcaption}, \texttt{booktabs}, \texttt{xurl}, and \texttt{biblatex}). Add any packages your research needs there, before the \texttt{hyperref} line.
 
@@ -87,28 +87,28 @@ Here is what each file contains and how to edit it. The files of the starter doc
 
   \item \texttt{biography.tex}: Contains your dissertation title, author name, major, degree title, department, institution, graduation date (\verb+\graduationdate+), and degrees earned (entered with the \verb+\degreeearned+ command; the older name \verb+\degree+ still works unless a package such as \texttt{gensymb} defines it). Also includes the hook for \verb+\printmypublications+.
 
-  \item \texttt{dedication.tex}: Contains the optional dedication. The starter has none; to add one, copy \texttt{sample/dedication.tex} to the main folder and uncomment \verb+\dedication{\input{dedication}}+ in \texttt{main.tex}.
+  \item \texttt{dedication.tex}: Contains the optional dedication. The starter has none; to add one, copy \texttt{guide/dedication.tex} to the main folder and uncomment \verb+\dedication{\input{dedication}}+ in \texttt{main.tex}.
 
   \item \texttt{acknowledgment.tex}: Contains your acknowledgments. Thank your advisor first, then your committee; the GSO Front Matter guide then lists other contributors, family, funding sources, and technical support.
 
-  \item \texttt{listofsymbols.tex}: Contains a two-column table of symbols and their meanings, one \verb+\sym{symbol}{meaning}+ per row. Included via \verb+\symbols+ in \texttt{main.tex}. Only in \texttt{sample/}; copy it to the main folder if you need it.
+  \item \texttt{listofsymbols.tex}: Contains a two-column table of symbols and their meanings, one \verb+\sym{symbol}{meaning}+ per row. Included via \verb+\symbols+ in \texttt{main.tex}. Only in \texttt{guide/}; copy it to the main folder if you need it.
 
-  \item \texttt{listofdefinitions.tex}: Contains a two-column table of terms and definitions in alphabetical order, one \verb+\term{term}{definition}+ per row. Included via \verb+\glossaryofterms+ in \texttt{main.tex}. Only in \texttt{sample/}, like the List of Symbols.
+  \item \texttt{listofdefinitions.tex}: Contains a two-column table of terms and definitions in alphabetical order, one \verb+\term{term}{definition}+ per row. Included via \verb+\glossaryofterms+ in \texttt{main.tex}. Only in \texttt{guide/}, like the List of Symbols.
 
 
-  \item \texttt{chapter1.tex}, \texttt{chapter2.tex}, \ldots: The individual chapter files. Keeping chapters in separate files allows you to comment out finished chapters while drafting new ones to speed up compilation. The starter has two, with a table in Chapter 1 and a figure in Chapter 2. The sample has five: getting started, what the GSO requires, writing the text, figures and tables, and references and submission.
+  \item \texttt{chapter1.tex}, \texttt{chapter2.tex}, \ldots: The individual chapter files. Keeping chapters in separate files allows you to comment out finished chapters while drafting new ones to speed up compilation. The starter has two, with a table in Chapter 1 and a figure in Chapter 2. The guide has five: getting started, what the GSO requires, writing the text, figures and tables, and references and submission.
 
-  \item \texttt{table.tex}: The sample \cref{table:gso_rules}, kept in its own file and pulled into \texttt{chapter2.tex} with \verb+\input+, to show how a large or script-generated table can be kept out of the chapter text.
+  \item \texttt{table.tex}: \cref{table:gso_rules}, kept in its own file and pulled into \texttt{chapter2.tex} with \verb+\input+, to show how a large or script-generated table can be kept out of the chapter text.
 
-  \item \texttt{appendixA.tex} to \texttt{appendixD.tex}: The sample's four appendices, each starting with \verb+\chapter+: how appendices work, guides to the citation styles, the packages the template loads, and this list of files.
+  \item \texttt{appendixA.tex} to \texttt{appendixD.tex}: The guide's four appendices, each starting with \verb+\chapter+: how appendices work, guides to the citation styles, the packages the template loads, and this list of files.
 
-  \item \texttt{appendix.tex}: A single appendix, which starts with \verb+\oneappendix+ instead of \verb+\chapter+. The starter uses it; in this sample it is the alternative to \texttt{appendixA.tex}, switched in \texttt{sample/main.tex}. Sample text shared with \texttt{appendixA.tex} lives in \texttt{appendix-rules.tex} and \texttt{appendix-demo.tex}, pulled in with \verb+\input+.
+  \item \texttt{appendix.tex}: A single appendix, which starts with \verb+\oneappendix+ instead of \verb+\chapter+. The starter uses it; in this guide it is the alternative to \texttt{appendixA.tex}, switched in \texttt{guide/main.tex}. Sample text shared with \texttt{appendixA.tex} lives in \texttt{appendix-rules.tex} and \texttt{appendix-demo.tex}, pulled in with \verb+\input+.
 
-  \item \texttt{supplementary.tex}: The list of supplementary files uploaded to ProQuest with the dissertation, which the GSO asks for as the last appendix (\cref{app:supplementary} here). It lists the files in a \texttt{supplementaryfiles} table. Only in \texttt{sample/}; copy it to the main folder, with the \verb+\input+ line from \texttt{sample/main.tex}, if you upload supplementary files.
+  \item \texttt{supplementary.tex}: The list of supplementary files uploaded to ProQuest with the dissertation, which the GSO asks for as the last appendix (\cref{app:supplementary} here). It lists the files in a \texttt{supplementaryfiles} table. Only in \texttt{guide/}; copy it to the main folder, with the \verb+\input+ line from \texttt{guide/main.tex}, if you upload supplementary files.
 
-  \item \texttt{references.bib}: A standard \BibTeX\ database of citations. Any entry with the field \verb+keywords = {me}+ will also be included automatically in the Presentations and Publications section of your Biographical Sketch. The starter's file holds one cited book and one placeholder paper of your own; the sample's has a model of each common entry type.
+  \item \texttt{references.bib}: A standard \BibTeX\ database of citations. Any entry with the field \verb+keywords = {me}+ will also be included automatically in the Presentations and Publications section of your Biographical Sketch. The starter's file holds one cited book and one placeholder paper of your own; the guide's has a model of each common entry type.
 
   \item \texttt{citation-styles/}: The pages of \cref{app:citestyles}, one for each citation style, each applying that style to the same sources from \texttt{references.bib}. \texttt{biblatex} allows only one citation style per document, so each page is a separate document, \texttt{style-acm.tex}, \texttt{style-acs.tex}, and so on, all laid out by \texttt{style-page.tex}; \cref{app:citestyles} inserts their PDFs with the \texttt{pdfpages} package. The PDFs come with the template. If you change \texttt{style-page.tex} or a style file, run \texttt{latexmk} in the folder with no file name to rebuild every page.
 
-  \item \texttt{Graphics/}: Directory containing all figures, plots, and diagrams. The starter's holds the plot of \texttt{chapter2.tex}; the sample's, in \texttt{sample/Graphics/}, holds the images of this sample. If an image that a figure uses is missing, such as \texttt{EberhardtHall.jpg} for \cref{fig:eberhardt}, the sample prints a framed placeholder instead.
+  \item \texttt{Graphics/}: Directory containing all figures, plots, and diagrams. The starter's holds the plot of \texttt{chapter2.tex}; the guide's, in \texttt{guide/Graphics/}, holds the images of this guide. If an image that a figure uses is missing, such as \texttt{EberhardtHall.jpg} for \cref{fig:eberhardt}, the guide prints a framed placeholder instead.
 \end{itemize}

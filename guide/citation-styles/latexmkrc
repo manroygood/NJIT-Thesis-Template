@@ -7,5 +7,5 @@ ensure_path('TEXINPUTS', '../..');
 $pdf_mode = 1;
 
 # Running latexmk with no file name builds every page, style-acm.pdf,
-# style-acs.pdf, and so on; Appendix B of the sample inserts them.
+# style-acs.pdf, and so on; Appendix B of the guide inserts them.
 @default_files = ('style-*.tex');

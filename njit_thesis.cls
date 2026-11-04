@@ -8,7 +8,7 @@
 % 2014: Shoubhik Mondal, revisions
 % 2022: Jimmie Adriazola, Prof. Roy Goodman, & Prof. Christina Frederick, revisions
 % 2026: Prof. Roy Goodman, with help from Claude: rewrite for the GSO's
-%       current rules, master's theses, and a sample that teaches;
+%       current rules, master's theses, and a guide that teaches;
 %       Ester Flaim (Graduate Studies Office) contributed and edited
 %%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -939,7 +939,7 @@
 % written with earlier versions still compile; new documents should not
 % need them.
 
-% \bm and \trademark used to be defined here. The sample now loads the bm
+% \bm and \trademark used to be defined here. The guide now loads the bm
 % package in packages.tex and defines \trademark in macros.tex; these
 % fallbacks apply only if neither is done.
 \AtBeginDocument{%

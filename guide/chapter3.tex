@@ -141,12 +141,12 @@ Never type the number of a chapter, section, equation, figure, table, or page. P
 \begin{itemize}
 \item Place \verb+\label+ right after \verb+\caption+ in a figure or table, right after the heading command for a chapter or section, and inside the environment for an equation or theorem. A \verb+\label+ placed before \verb+\caption+ points to the section instead of the figure.
 \item Start each label with a prefix that says what it is, such as \texttt{fig:}, \texttt{tab:}, \texttt{eq:}, \texttt{sec:}, or \texttt{ch:}. Labels never appear in the PDF, so keep them short and without spaces.
-\item \verb+\cref+, which this sample uses, prints the name and the number together. Typing \verb+\cref{eq:sobolev,eq:innerprod}+ gives ``\cref{eq:sobolev,eq:innerprod}'', and typing \verb+\cref{fig:eberhardt}+ gives ``\cref{fig:eberhardt}''. It comes from the \texttt{cleveref} package.
+\item \verb+\cref+, which this guide uses, prints the name and the number together. Typing \verb+\cref{eq:sobolev,eq:innerprod}+ gives ``\cref{eq:sobolev,eq:innerprod}'', and typing \verb+\cref{fig:eberhardt}+ gives ``\cref{fig:eberhardt}''. It comes from the \texttt{cleveref} package.
 \item With \verb+\ref+ you type the name yourself. Put a tie (\verb+~+) between the name and the reference, as in \verb+Figure~\ref{fig:eberhardt}+, so that a line break never separates them. For equations, use \verb+\eqref+, which adds the parentheses. For example, ``Equation~\eqref{eq:einstein}'' is typed as \verb+Equation~\eqref{eq:einstein}+.
 \item \verb+\pageref+ gives the page an item is on, as in ``page~\pageref{fig:eberhardt}''.
 \item Until every reference is resolved, \LaTeX\ prints ``??'' in place of the number. Compile until the log no longer reports undefined references.
 \end{itemize}
-Choose either \verb+\cref+ or \verb+\ref+ and use it throughout the document. This sample uses \verb+\cref+ everywhere except in the examples above.
+Choose either \verb+\cref+ or \verb+\ref+ and use it throughout the document. This guide uses \verb+\cref+ everywhere except in the examples above.
 
 The \texttt{hyperref} package, loaded at the end of \texttt{packages.tex}, turns every cross-reference, citation, and Table of Contents entry into a link in the PDF, and adds bookmarks for the chapters and sections. The links are not colored, so the printed pages look the same. For a web address, use \verb+\url{https://ctan.org}+, which breaks long addresses at the end of a line, or \verb+\href{https://ctan.org}{CTAN}+ to make a word into a link.
 

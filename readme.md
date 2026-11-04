@@ -1,8 +1,10 @@
 # NJIT Thesis and Dissertation Template
 
+> **Read the guide first: [NJIT-Thesis-Guide.pdf](https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf).** It explains every GSO rule and every feature of the template.
+
 A LaTeX template and user's guide for doctoral dissertations and master's theses at the New Jersey Institute of Technology (NJIT). It follows the formatting requirements of the NJIT Graduate Studies Office (GSO) as of October 2026: the GSO's 2025 Front Matter guide and the GSO's feedback on earlier versions of this template. The GSO's current guidelines and its reviewers have the final word; if they differ from the template, follow the GSO and please tell the maintainer (see [Contributing](#contributing)).
 
-The template has two parts. The main folder holds a short **starter document** (two chapters, one appendix, a table, a figure, and a citation) in which you write your own thesis. The folder `sample/` holds a **sample dissertation** that is also the user's guide: it explains every feature of the template and every GSO rule, using the same class file and settings. The sample includes many of the features available in LaTeX, while the starter contains only a minimal set; copy any feature you need from the sample into your own files. A compiled copy of the sample, `main.pdf`, is attached to each release on the repository's [Releases page](https://github.com/manroygood/NJIT-Thesis-Template/releases).
+The template has two parts. The main folder holds a short **starter document** (two chapters, one appendix, a table, a figure, and a citation) in which you write your own thesis. The folder `guide/` holds the **guide**, a complete dissertation that is also the user's guide: it explains every feature of the template and every GSO rule, using the same class file and settings. The guide includes many of the features available in LaTeX, while the starter contains only a minimal set; copy any feature you need from the guide into your own files. A compiled copy of the guide, `NJIT-Thesis-Guide.pdf`, is attached to each release on the repository's [Releases page](https://github.com/manroygood/NJIT-Thesis-Template/releases), and [this link](https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf) always downloads the newest one.
 
 ---
 
@@ -11,15 +13,15 @@ The template has two parts. The main folder holds a short **starter document** (
 1. Compile the starter document, `main.tex` in the main folder, without changing anything (see [How to Compile](#how-to-compile)).
 2. In `biography.tex`, enter your title, name, degrees, and graduation date. In `approval.tex`, enter your advisor and committee.
 3. Replace the placeholder text in `abstract.tex` and `acknowledgment.tex`.
-4. Replace the text of `chapter1.tex`, `chapter2.tex`, and `appendix.tex` with your own, and add chapters as you need them. For anything more (a dedication, several appendices, a List of Symbols, theorems, algorithms), read the sample and copy what you need from `sample/`; Section 1.2 of the sample explains how.
-5. Compile again after every few changes, so an error is easy to locate. Section 1.4 of the sample explains the most common errors.
+4. Replace the text of `chapter1.tex`, `chapter2.tex`, and `appendix.tex` with your own, and add chapters as you need them. For anything more (a dedication, several appendices, a List of Symbols, theorems, algorithms), read the guide and copy what you need from `guide/`; Section 1.2 of the guide explains how.
+5. Compile again after every few changes, so an error is easy to locate. Section 1.4 of the guide explains the most common errors.
 
 For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.tex`.
 
 ## Requirements
 
 - A LaTeX distribution from 2021 or later (TeX Live, MacTeX, or MiKTeX), because the template uses version 3 of `siunitx`. Overleaf works without any installation.
-- A full installation includes every package the template needs. With a smaller one (BasicTeX, or `texlive-latex-base` on Linux), Appendix C.3 of the sample explains how to install missing packages.
+- A full installation includes every package the template needs. With a smaller one (BasicTeX, or `texlive-latex-base` on Linux), Appendix C.3 of the guide explains how to install missing packages.
 - The `biber` program, for the bibliography. It is part of every full installation.
 
 ---
@@ -42,7 +44,7 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
 
 4. **Appendices labeled the GSO's way.** One appendix (`\oneappendix{Title}` in `appendix.tex`) is labeled APPENDIX with no letter; several (`\chapter{Title}` in `appendixA.tex`, `appendixB.tex`, ...) are labeled APPENDIX A, APPENDIX B, and so on.
 
-5. **A sample that teaches.** The sample demonstrates every heading level, theorem environments, numbered equations, figures and subfigures, `booktabs` and grid tables, a landscape table, a table that runs over several pages, code listings, numbered algorithms with a List of Algorithms, units with `siunitx`, footnotes, cross-references with `cleveref`, and a two-column List of Symbols and Glossary of Terms. It also covers exporting plots from MATLAB, Mathematica, and Python, permission to reuse figures, choosing a citation style, and a checklist of the problems that most often cause the GSO to return a document.
+5. **A guide that teaches.** The guide demonstrates every heading level, theorem environments, numbered equations, figures and subfigures, `booktabs` and grid tables, a landscape table, a table that runs over several pages, code listings, numbered algorithms with a List of Algorithms, units with `siunitx`, footnotes, cross-references with `cleveref`, and a two-column List of Symbols and Glossary of Terms. It also covers exporting plots from MATLAB, Mathematica, and Python, permission to reuse figures, choosing a citation style, and a checklist of the problems that most often cause the GSO to return a document.
 
 ---
 
@@ -54,7 +56,7 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
 latexmk -pdf main.tex
 ```
 
-Run it in the main folder for your thesis, or in `sample/` to build the sample, which finds the class file and settings in the folder above. `latexmk` runs `pdflatex` and `biber` as many times as needed for the citations, cross-references, and page numbers to settle.
+Run it in the main folder for your thesis, or in `guide/` to build the guide, which finds the class file and settings in the folder above. `latexmk` runs `pdflatex` and `biber` as many times as needed for the citations, cross-references, and page numbers to settle.
 
 ### Manual compilation
 
@@ -67,7 +69,7 @@ pdflatex main.tex
 
 ### Overleaf
 
-1. Download this repository as a ZIP file and upload it to Overleaf with **New Project**, then **Upload Project**. You may delete the `sample/` folder from the project; on Overleaf, read the sample as the PDF from the Releases page.
+1. Download this repository as a ZIP file and upload it to Overleaf with **New Project**, then **Upload Project**. You may delete the `guide/` folder from the project; on Overleaf, read [the guide as a PDF](https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf) instead.
 2. In the project's **Menu**, set the compiler to **pdfLaTeX** and the main document to `main.tex`.
 3. Overleaf normally detects that the bibliography uses Biber. If the references show as "??", choose **Biber** in the bibliography setting.
 
@@ -102,7 +104,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 ├── chapter2.tex            # Chapter 2 (with a figure)
 ├── appendix.tex            # A single appendix
 ├── Graphics/               # Images for your figures
-└── sample/                 # The sample dissertation and user's guide
+└── guide/                  # The guide: a full dissertation that explains the template
     ├── main.tex            # Its master file
     ├── references.bib      # Sample bibliography, one entry of each common type
     ├── abstract.tex, approval.tex, biography.tex, dedication.tex, acknowledgment.tex
@@ -118,11 +120,11 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
     ├── appendixB.tex       # Appendix B: citation styles
     ├── appendixC.tex       # Appendix C: the packages and their options
     ├── appendixD.tex       # Appendix D: the template's files
-    ├── appendix.tex        # Alternative: a single appendix (see sample/main.tex)
+    ├── appendix.tex        # Alternative: a single appendix (see guide/main.tex)
     ├── supplementary.tex   # Last appendix: list of supplementary files
     ├── appendix-rules.tex  # Shared text, \input by appendix.tex and appendixA.tex
     ├── appendix-demo.tex   # Shared equations, figures, and table, \input by the same two
-    ├── Graphics/           # Images for the sample's figures
+    ├── Graphics/           # Images for the guide's figures
     └── citation-styles/    # Pages of Appendix B: every citation style on the same sources
 ```
 
@@ -150,4 +152,4 @@ Maintainer: Prof. Roy Goodman (goodman@njit.edu). If you find a mistake, learn t
 
 ## License
 
-The class file `njit_thesis.cls` is distributed under the [LaTeX Project Public License](https://www.latex-project.org/lppl/), version 1.3c or later; see `LICENSE`. The starter document and the sample files are meant to be copied and changed: you may use them, with or without changes, for your own thesis or dissertation without restriction.
+The class file `njit_thesis.cls` is distributed under the [LaTeX Project Public License](https://www.latex-project.org/lppl/), version 1.3c or later; see `LICENSE`. The starter document and the guide files are meant to be copied and changed: you may use them, with or without changes, for your own thesis or dissertation without restriction.
