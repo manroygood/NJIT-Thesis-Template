@@ -145,6 +145,24 @@
 \renewcommand{\textfraction}{0.1}
 \renewcommand{\floatpagefraction}{0.8}
 
+% Display math after a blank line. A blank line before \[, equation, align,
+% or another display environment ends the paragraph, and TeX then sets an
+% empty line of text above the display. Mid-page that empty line adds a gap;
+% at the top of a page it stays there (only glue is discarded at a page
+% break), so the display starts lower than the text on other pages.
+% Starting the display with \noindent lets TeX drop the empty line, so the
+% display is spaced exactly as if there were no blank line before it.
+\def\njit@displayafterblank{\ifvmode\noindent\fi}
+\def\njit@displayenv#1{\AddToHook{env/#1/before}{\njit@displayafterblank}}
+\njit@displayenv{equation}  \njit@displayenv{equation*}
+\njit@displayenv{align}     \njit@displayenv{align*}
+\njit@displayenv{alignat}   \njit@displayenv{alignat*}
+\njit@displayenv{flalign}   \njit@displayenv{flalign*}
+\njit@displayenv{gather}    \njit@displayenv{gather*}
+\njit@displayenv{multline}  \njit@displayenv{multline*}
+\njit@displayenv{displaymath}
+\njit@displayenv{eqnarray}  \njit@displayenv{eqnarray*}
+
 % NJIT plain pagestyle: page numbers centered in footer in bold
 \def\ps@plain{%
   \let\@oddhead\@empty
