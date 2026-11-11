@@ -151,9 +151,25 @@
 % at the top of a page it stays there (only glue is discarded at a page
 % break), so the display starts lower than the text on other pages.
 % Starting the display with \noindent lets TeX drop the empty line, so the
-% display is spaced exactly as if there were no blank line before it.
+% display is spaced as if there were no blank line before it; the blank
+% line still allows a page break there.
+% A display typed with $$ ... $$ (plain TeX, not supported by LaTeX) gets
+% none of this and is spaced wrongly, so the class writes a warning for it.
+% \njit@inenvdisplay is true only inside the environments listed below; a
+% display that starts anywhere else came from $$ (or from a package that
+% uses $$ itself).
+\newif\ifnjit@inenvdisplay
 \def\njit@displayafterblank{\ifvmode\noindent\fi}
-\def\njit@displayenv#1{\AddToHook{env/#1/before}{\njit@displayafterblank}}
+\def\njit@displayenv#1{%
+  \AddToHook{env/#1/before}{\njit@displayafterblank}%
+  \AddToHook{env/#1/begin}{\njit@inenvdisplaytrue}}
+\everydisplay\expandafter{\the\everydisplay
+  \ifnjit@inenvdisplay\else
+    \ClassWarning{njit_thesis}{Display math typed with $$ ... $$.\MessageBreak
+      Use \protect\[ ... \protect\] or an equation environment\MessageBreak
+      instead; $$ is not supported by LaTeX and is\MessageBreak
+      spaced incorrectly}%
+  \fi}
 \njit@displayenv{equation}  \njit@displayenv{equation*}
 \njit@displayenv{align}     \njit@displayenv{align*}
 \njit@displayenv{alignat}   \njit@displayenv{alignat*}

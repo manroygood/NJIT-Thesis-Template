@@ -160,6 +160,7 @@ The \texttt{hyperref} package, loaded at the end of \texttt{packages.tex}, turns
 \item \textbf{Spaces after periods}: \LaTeX\ puts extra space after a period it takes to end a sentence. After an abbreviation, type a backslash and a space, or a tie: \verb+e.g.\ this+, \verb+Dr.~Smith+. When a sentence ends with a capital letter, type \verb+\@+ before the period: \verb+measured by NASA\@.+
 \item \textbf{Ellipsis}: Type \verb+\ldots+, not three periods. In math, use \verb+\dots+ or \verb+\cdots+.
 \item \textbf{Math in the text}: Put every variable in math mode, even a single letter: \verb+$x$+, not \verb+x+. Use \verb+\text{...}+ for words inside math, and \verb+\sin+, \verb+\log+, or \verb+\max+ for function names, so they are set upright.
+\item \textbf{Displayed equations}: Type a display with \verb+\[ ... \]+ or an environment such as \verb+equation+ or \verb+align+, never with \verb+$$ ... $$+. That is the plain \TeX\ form, which \LaTeX\ does not support and spaces incorrectly; the class writes a warning to the log for each one it finds.
 \item \textbf{Spacing and layout}: Leave a blank line between paragraphs. Do not end lines with \verb+\\+, and do not adjust the layout with \verb+\vspace+ or \verb+\newpage+; the class sets all the spacing the GSO requires.
 \item \textbf{Special characters}: The characters \verb+# $ % & _ { } ~ ^ \+ have special meanings. To print them, type \verb+\#+, \verb+\$+, \verb+\%+, \verb+\&+, \verb+\_+, \verb+\{+, \verb+\}+, \verb+\textasciitilde+, \verb+\textasciicircum+, and \verb+\textbackslash+.
 \end{itemize}
