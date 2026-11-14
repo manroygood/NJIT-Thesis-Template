@@ -8,4 +8,6 @@ $pdf_mode = 1;
 
 # Running latexmk with no file name builds every page, style-acm.pdf,
 # style-acs.pdf, and so on; Appendix B of the guide inserts them.
-@default_files = ('style-*.tex');
+# style-page.tex is left out: it is the shared layout that each page reads,
+# not a page of its own.
+@default_files = grep { !/style-page\.tex$/ } glob('style-*.tex');
