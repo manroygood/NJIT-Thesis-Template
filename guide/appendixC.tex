@@ -27,7 +27,7 @@ This appendix lists every package loaded in \texttt{packages.tex}, in the order 
 
 \item \texttt{newtxtext}: Sets the text in a Times clone (TeX Gyre Termes). The GSO requires Times New Roman or Arial at 12~pt.
 
-\item \texttt{newtxmath}: Sets mathematics in fonts that match the Times text, and provides the AMS symbol fonts, so \texttt{amssymb} and \texttt{amsfonts} must \emph{not} be loaded as well. It must be loaded after \texttt{amsmath}.
+\item \texttt{newtxmath}: Sets mathematics in fonts that match the Times text, and provides the AMS symbol fonts, so \texttt{amssymb} and \texttt{amsfonts} must \emph{not} be loaded as well. It must be loaded after \texttt{amsmath}. The line after it reads \texttt{glyphtounicode-ntx.tex}, from the \texttt{pdfx} package, which tells the PDF which character each piece of a large delimiter or operator stands for, so that screen readers and accessibility checkers can read them.
 
 \item \texttt{bm}: Provides \verb+\bm+, which makes any math symbol bold, as in the vector $\bm{p}$ in \cref{sec:math}. It is loaded after the math fonts so that it uses their bold versions.
 

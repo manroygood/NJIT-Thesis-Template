@@ -107,7 +107,7 @@ The class file applies the GSO's formatting rules for you: margins, line spacing
 
 \begin{figure}
 \centering
-\includegraphics[width=\textwidth]{OverleafToolbar.png}
+\includegraphics[width=\textwidth,alt={The Overleaf toolbar: a green Recompile button, then a logs button with a red badge showing 10, then buttons to download the PDF, change pages, and zoom.}]{OverleafToolbar.png}
 \caption{The toolbar above the PDF in Overleaf. The red badge with the number 10, just right of \emph{Recompile}, counts the errors and warnings; click it to open the logs.}
 \label{fig:overleaflogs}
 \end{figure}
@@ -126,6 +126,7 @@ Read the first error only; later errors are often caused by the first one. The n
 \item \textbf{Missing \$ inserted}: A math command such as \verb+^+, \verb+_+, or \verb+\alpha+ is used outside math mode, or a \verb+$+ is missing.
 \item \textbf{Missing \} inserted, or Runaway argument}: A brace \verb+{+ is not closed. Check the lines just before the one reported.
 \item \textbf{File not found}: A package or image is missing, or its name is misspelled. For packages, see \cref{sec:missingpackages}; for images, check the name and the \texttt{Graphics/} folder.
+\item \textbf{A figure framed in red, with a red caption}: The image is a progressive JPEG, and the log names the file. A progressive JPEG cannot go into the tagged PDF that accessibility requires (\cref{sec:accessibility}); with tagging on, a red box marked ``PROGRESSIVE JPEG'' takes the image's place. Open the image in any image editor (Preview on a Mac, Paint on Windows) and save it again as a standard JPEG, or as a PNG.
 \item \textbf{Citation or reference undefined (a warning, shown as ``??'')}: Compile again; if it persists, the key in \verb+\cite+ or \verb+\ref+ does not match any \verb+\label+ or \texttt{.bib} entry.
 \end{itemize}
 If the PDF does not change or the errors make no sense, delete the auxiliary files (\cref{app:filetree} lists them) and compile again. If you are stuck, search for the exact error message; TeX Stack Exchange (\url{https://tex.stackexchange.com}) has answers to almost all of them.

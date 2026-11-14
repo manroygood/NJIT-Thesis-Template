@@ -17,6 +17,12 @@
 % Keep newtxmath after amsmath.
 \usepackage{newtxtext}
 \usepackage{newtxmath}
+% Tell the PDF which character each piece of newtx's large delimiters and
+% operators stands for, so screen readers and accessibility checkers can
+% read them (pdfLaTeX only; the file comes with the pdfx package).
+\ifdefined\pdfglyphtounicode
+  \IfFileExists{glyphtounicode-ntx.tex}{\input{glyphtounicode-ntx}}{}
+\fi
 
 % Bold math symbols: \bm{p} gives a bold italic p, for vectors. Load bm after
 % the math fonts.
@@ -62,7 +68,7 @@
     keywordstyle=\color{blue},%
     identifierstyle=\color{black},%
     showstringspaces=false,
-    emph=[1]{if,for,end,break},emphstyle=[1]\color{red}, %some words to emphasize
+    emph=[1]{if,for,end,break},emphstyle=[1]\color{red!75!black}, %some words to emphasize (dark red, for contrast)
     commentstyle=\color{green!40!black}% dark green stays readable when printed
 }
 

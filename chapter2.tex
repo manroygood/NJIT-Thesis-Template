@@ -7,9 +7,11 @@
 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat, as shown in \cref{fig:oscillation}. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
 % A figure: caption BELOW the figure (GSO). The file is in Graphics/.
+% alt={...} describes the figure for readers who cannot see it (screen
+% readers); every figure needs one (see the guide's section on accessibility).
 \begin{figure}
 \centering
-\includegraphics{PlotGood.pdf}
+\includegraphics[alt={Plot of displacement against time for two damped oscillations, a solid curve that decays slowly and a dashed curve that dies out quickly.}]{PlotGood.pdf}
 \caption{Plot of a decaying oscillation.}
 \label{fig:oscillation}
 \end{figure}

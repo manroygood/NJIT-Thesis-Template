@@ -1,6 +1,6 @@
 % !TEX root = NJIT-Thesis-Guide.tex
 % Chapter 5: citing sources, citation styles, reference managers, the
-% publications list, and the checklist before submitting.
+% publications list, accessibility, and the checklist before submitting.
 %
 % Each chapter lives in its own file, included from main.tex with \input.
 % Start the file with \chapter{Title}; type the title in normal
@@ -14,7 +14,7 @@
 \chapter{References and Submission}
 \label{ch:references}
 
-This chapter explains how to cite sources and choose a citation style, how the publications list in the Biographical Sketch is built, and what to check before you send the document to the GSO.
+This chapter explains how to cite sources and choose a citation style, how the publications list in the Biographical Sketch is built, how to make the PDF accessible, and what to check before you send the document to the GSO.
 
 \section{Citing Sources}
 \label{sec:bibliography}
@@ -102,6 +102,36 @@ keywords = {me},
 \end{verbatim}
 This eliminates the need to maintain two separate citation files. The publications you list in the Biographical Sketch must be formatted in the same style as the References (GSO), and because both lists come from \texttt{biblatex}, they automatically are.
 
+\section{Making the PDF Accessible}
+\label{sec:accessibility}
+
+Your dissertation will be posted online, so it must be readable by people who use screen readers and other assistive technology. The GSO gives students a \emph{PDF Accessibility Checklist}; complete it before you submit. For \LaTeX, its steps come down to the following.
+\begin{enumerate}
+\item \textbf{Alt text.} Give every figure a short description, one or two sentences on what it shows and why it matters, with the \texttt{alt} key:
+\begin{verbatim}
+\includegraphics[alt={Plot of displacement against time for two
+  damped oscillations; the dashed curve dies out within 4 s.}]{plot.pdf}
+\end{verbatim}
+Describe what a reader should learn from the figure, not every detail; the caption and text can carry the rest. Every figure in this guide has alt text; see the \texttt{.tex} files of \cref{ch:figtables} for examples. An image that is pure decoration, with nothing to describe, is marked \verb+\includegraphics[artifact]{file}+ instead, so screen readers skip it.
+\item \textbf{Language and tagging.} Just above \verb+\documentclass+ in \texttt{main.tex} is the line
+\begin{verbatim}
+%\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
+\end{verbatim}
+Delete the \verb+%+ at its start. The PDF then records its language and is \emph{tagged}: it records which text is a heading, a paragraph, a list, a table, a figure, or an equation, in reading order. Tagging needs \LaTeX\ from November 2025 or later. On Overleaf choose \emph{Menu}, then \emph{Settings}, and set the \TeX\ Live version to 2025 or later; on your own computer, install the current \TeX\ Live or MacTeX. With an older \LaTeX, the line stops the build with an error, so leave it commented out until you update.
+\item \textbf{Title.} The class copies the title you set with \verb+\title+ into the PDF and tells PDF readers to show it in place of the file name, so you do not need the \verb+\hypersetup+ line of the checklist.
+\item \textbf{Tagged PDF.} With the line from step~2, every compilation produces a tagged PDF. Do not run Acrobat's ``Autotag'' on it; it would replace \LaTeX's tags with worse ones.
+\item \textbf{Check.} Open the PDF in veraPDF (free, \url{https://verapdf.org}) and validate it against PDF/UA-2, or in Adobe Acrobat Pro choose \emph{All tools}, \emph{Prepare for accessibility}, \emph{Check for accessibility}. Fix what fails. This guide, compiled with tagging on, passes veraPDF's PDF/UA-2 check with no errors.
+\item \textbf{Submit} only after the check passes.
+\end{enumerate}
+A few habits make the tagged PDF better:
+\begin{itemize}
+\item Type tables as tables (\cref{sec:tables}), never as images of tables. With tagging on, the class marks the first row of each table as its row of column headings, so a screen reader can announce each cell with its heading. For a table with no heading row, type \verb+\tagpdfsetup{table/header-rows={}}+ inside the \texttt{table} environment, before the \texttt{tabular}.
+\item Save plots as vector PDF files (\cref{sec:exportplots}). Their text stays text.
+\item Do not let color alone carry meaning, and use dark colors (\cref{sec:figures}).
+\item Save photographs as standard (baseline) JPEG or PNG files, not progressive JPEGs (\cref{sec:errors}).
+\item With tagging on, \LaTeX\ attaches the source of each equation to it, which some assistive tools read. Write the math as you would anyway; there is nothing extra to do.
+\end{itemize}
+
 \section{Before You Submit}
 \label{sec:checklist}
 
@@ -118,6 +148,7 @@ Most documents the GSO returns have one of a handful of problems. Before you sen
 \item The log file (\texttt{main.log}) has no overfull-box warnings that push text into the margin.
 \item Every font in the PDF is embedded, including the fonts inside your figures. Open the PDF in Adobe Acrobat Reader, choose \emph{File}, then \emph{Properties}, then \emph{Fonts}, and check that each font is marked ``Embedded'' or ``Embedded Subset''. On the command line, \verb+pdffonts main.pdf+ (from the Poppler utilities) lists every font, with \texttt{yes} in the \texttt{emb} column for each embedded one. pdf\LaTeX\ embeds the fonts of the text itself, so a font that is not embedded almost always comes from a figure; export that figure again as described in \cref{sec:exportplots}.
 \item The links work. Click a few entries in the Table of Contents, a few citations, and a few cross-references, and check that each one goes to the right place.
+\item The PDF passes the accessibility check of \cref{sec:accessibility}.
 \end{itemize}
 
 \cref{table:landscape_sample} lists the problems that most often cause the GSO to return a document, and how to avoid each one. It is also the guide's landscape table (\cref{subsec:landscape}).

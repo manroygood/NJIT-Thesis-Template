@@ -38,7 +38,7 @@
 % YYYY/MM/DD. Change it whenever a new version is released. It is printed in
 % the log and stored in the PDF's document properties (see \njit@pdfinfo),
 % so the GSO can tell which version of the template a student used.
-\def\njit@version{2026/11/11}
+\def\njit@version{2026/11/14}
 \ProvidesClass{njit_thesis}[\njit@version\space NJIT Dissertation LaTeX class]
 
 % =============================================================
@@ -84,6 +84,84 @@
 \RequirePackage{array}      % column types of the symbol and glossary tables
 \RequirePackage{longtable}  % symbol and glossary tables that break across pages
 
+% PDF tagging (accessibility). When the first line of main.tex is
+% \DocumentMetadata{... tagging=on}, LaTeX tags the PDF: it records which
+% text is a heading, a paragraph, a list, a table, or a figure, so that
+% screen readers can read the thesis. LaTeX tags its own commands; these
+% helpers tag the parts that this class typesets itself. Without tagging,
+% or with a LaTeX older than 2025, they do nothing.
+% \njit@starttitle{Title} ... \njit@stoptitle: the text in between is a
+%   chapter-level heading (H1), and a new chapter-level section starts.
+% \njit@artifact{...}: decoration (rules, column headers, repeated
+%   "(Continued)" lines) that a screen reader should skip.
+\ExplSyntaxOn
+% \njit@starttitle{Title} ... \njit@stoptitle: the class's own chapter-level
+% headings start a new section of the PDF's structure, titled Title, with
+% the text in between as its heading (LaTeX's sectioning sockets, which
+% exist in LaTeX 2025-11 and later)
+\cs_new_protected:Npn \njit@starttitle #1
+  {
+    \str_if_exist:cT { l__socket_tagsupport/sec/begin_plug_str }
+      {
+        \protected@edef \l_tmpa_tl {#1}
+        \UseTaggingSocket{sec/end}{0}
+        \UseTaggingSocket{sec/begin}{{0}{tag=\UseStructureName{sec/0}}}
+        \use:e
+          {
+            \exp_not:N \UseTaggingSocket{sec/title/begin}
+              {{0}{\exp_not:V \l_tmpa_tl}}
+          }
+      }
+  }
+\cs_new_protected:Npn \njit@stoptitle
+  {
+    \str_if_exist:cT { l__socket_tagsupport/sec/title/end_plug_str }
+      { \UseTaggingSocket{sec/title/end} }
+  }
+\cs_new_protected:Npn \njit@artifact #1
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+      { \tag_mc_begin:n { artifact } #1 \tag_mc_end: }
+      { #1 }
+  }
+% A paragraph that is all decoration, such as a signature line
+\cs_new_protected:Npn \njit@artifactpar #1
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+      {
+        \group_begin:
+          \tagpdfparaOff
+          \tag_mc_begin:n { artifact } #1 \par \tag_mc_end:
+        \group_end:
+      }
+      { #1 \par }
+  }
+% A rule drawn for layout (a table rule, the footnote rule): an artifact,
+% even inside other content
+\cs_new_protected:Npn \njit@artrule #1
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+      { \tag_mc_artifact_group_begin:n { layout } #1 \tag_mc_artifact_group_end: }
+      { #1 }
+  }
+% Text in a tabbing environment, which LaTeX's tagging does not mark as
+% content of its own (used in the Biographical Sketch)
+\cs_new_protected:Npn \njit@tabtext #1
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+      { \tag_mc_begin:n { } #1 \tag_mc_end: }
+      { #1 }
+  }
+% Typeset a box with tagging stopped (it is marked as an artifact where
+% it is used)
+\cs_new_protected:Npn \njit@tagstop { \cs_if_exist_use:N \tag_stop: }
+\cs_new_protected:Npn \njit@tagstart { \cs_if_exist_use:N \tag_start: }
+\ExplSyntaxOff
+
 % =============================================================
 % 3. Page layout, spacing, and page numbers
 % =============================================================
@@ -103,6 +181,41 @@
 }
 \captionsetup[table]{position=above, skip=6pt}
 \captionsetup[figure]{position=below, skip=6pt}
+% With tagging on, LaTeX replaces the caption package's layout with its
+% own (centered, "Figure 1.1:") at the start of the document. Put the
+% layout above back, with LaTeX's tags: Caption for the caption, Lbl for
+% its label ("Figure 1.1"), P for its text.
+\ExplSyntaxOn
+\AddToHook{begindocument/end}
+  {
+    \cs_if_exist:NT \@current@float@struct
+      {
+        \long\def\@makecaption#1#2
+          {
+            \tl_set:Ne \l_tmpa_tl % floats of the float package have no structure
+              {
+                \int_compare:nNnF { 0 \@current@float@struct } = { 0 }
+                  { \@current@float@struct }
+              }
+            \UseTaggingSocket{caption/begin}{\l_tmpa_tl}
+            \caption@make@above
+            \group_begin:
+              \caption@applyfont
+              \ifcaption@star \else
+                \UseTaggingSocket{caption/label/begin}
+                { \captionlabelfont #1 }
+                \UseTaggingSocket{caption/label/end}
+                \nobreak \ \ %
+              \fi
+              \UseTaggingSocket{para/begin}
+              #2 \par
+            \group_end:
+            \caption@make@below
+            \UseTaggingSocket{caption/end}
+          }
+      }
+  }
+\ExplSyntaxOff
 
 % Source of a figure, table, or algorithm that you did not create:
 % \floatsource{...} after the \caption of a figure, after the tabular of a
@@ -112,6 +225,116 @@
 \newcommand{\floatsource}[1]{%
   \par
   {\footnotesize\setstretch{1}\raggedright\parindent\z@ Source: #1\par}}
+
+% Progressive JPEGs. A JPEG saved as "progressive" cannot go into a PDF 2.0
+% file, the version that an accessible (tagged) PDF uses, and some PDF
+% checkers reject it. pdfLaTeX reads the start of every JPEG that
+% \includegraphics loads. For a progressive one it writes a warning naming
+% the file, draws a thick red frame over the edges of the image, and prints
+% the figure's caption in red. In a PDF 2.0 file, where pdfLaTeX cannot
+% include the image at all, a red frame of the same size, marked
+% "PROGRESSIVE JPEG", takes its place so the document still compiles.
+% The fix: open the image in any image editor and save it again as a
+% standard (baseline) JPEG, or as a PNG.
+\newif\ifnjit@badjpeg   % a progressive JPEG in the current figure
+\newif\ifnjit@progjpeg  % the JPEG just read is progressive
+\AddToHook{env/figure/begin}{\global\njit@badjpegfalse}
+\DeclareCaptionFont{njitjpeg}{\ifnjit@badjpeg\color{red}\fi}
+\captionsetup{font+={njitjpeg}}
+% \njit@jpegscan{file}: walk the JPEG markers to the first frame header
+% (SOFn). SOF2, SOF6, SOF10, and SOF14 are progressive. Also record the
+% size in pixels, \njit@jpegw x \njit@jpegh.
+\def\njit@jpegscan#1{%
+  \global\njit@progjpegfalse
+  \ifnum\pdfstrcmp{\pdffiledump offset 0 length 2 {#1}}{FFD8}=\z@
+    \@tempcnta=2 \@tempcntb=0
+    \loop
+      \edef\njit@tmp{\pdffiledump offset \@tempcnta\space length 4 {#1}}%
+      \expandafter\njit@jpegseg\njit@tmp\relax\relax\relax\relax\relax\relax\relax\relax\njit@end{#1}%
+      \advance\@tempcntb\@ne
+      \ifnum\@tempcntb<200 \repeat
+  \fi}
+\def\njit@jpegseg#1#2#3#4#5#6#7#8#9\njit@end{\njit@jpegseg@{#1#2}{#3#4}{#5#6#7#8}}
+\def\njit@jpegseg@#1#2#3#4{% #1 = FF, #2 = marker, #3 = segment length, #4 = file
+  \ifnum\pdfstrcmp{#1}{FF}=\z@
+    \njit@jpegsof{#2}%
+    \ifnum\njit@sof>\z@
+      \ifnum\njit@sof=\tw@ \global\njit@progjpegtrue \fi
+      \edef\njit@tmp{\pdffiledump offset \numexpr\@tempcnta+5\relax\space length 4 {#4}}%
+      \expandafter\njit@jpegsize\njit@tmp\njit@end
+      \@tempcntb=200
+    \else
+      \advance\@tempcnta \numexpr 2+"#3\relax
+    \fi
+  \else
+    \@tempcntb=200
+  \fi}
+\def\njit@jpegsize#1#2#3#4#5#6#7#8\njit@end{%
+  \edef\njit@jpegh{\number"#1#2#3#4}\edef\njit@jpegw{\number"#5#6#7#8}}
+% \njit@sof = 0 (not a frame header), 1 (other frame), 2 (progressive)
+\def\njit@jpegsof#1{%
+  \chardef\njit@sof=\z@
+  \ifnum"#1>"BF \ifnum"#1<"D0
+    \chardef\njit@sof=\@ne
+    \ifnum"#1="C4 \chardef\njit@sof=\z@ \fi % not frame headers
+    \ifnum"#1="C8 \chardef\njit@sof=\z@ \fi
+    \ifnum"#1="CC \chardef\njit@sof=\z@ \fi
+    \ifnum"#1="C2 \chardef\njit@sof=\tw@ \fi % progressive
+    \ifnum"#1="C6 \chardef\njit@sof=\tw@ \fi
+    \ifnum"#1="CA \chardef\njit@sof=\tw@ \fi
+    \ifnum"#1="CE \chardef\njit@sof=\tw@ \fi
+  \fi\fi}
+% Draw a 3 pt red frame over the edges of a box without changing its size
+\newbox\njit@framebox
+\def\njit@redframe#1#2{% #1 = box contents, #2 = label in the middle
+  \setbox\njit@framebox\hbox{#1}%
+  \hbox{%
+    \rlap{\copy\njit@framebox}%
+    {\color{red}%
+      \rlap{\vrule width\wd\njit@framebox height\ht\njit@framebox
+                   depth-\dimexpr\ht\njit@framebox-3pt\relax}%
+      \rlap{\vrule width\wd\njit@framebox height3pt}%
+      \rlap{\vrule width3pt height\ht\njit@framebox}%
+      \rlap{\hbox to\wd\njit@framebox{\hfil\vrule width3pt height\ht\njit@framebox}}%
+      \hbox to\wd\njit@framebox{\hss
+        \raise.5\ht\njit@framebox\hbox{\normalsize\bfseries #2}\hss}}}}
+\AtBeginDocument{%
+  \ifdefined\pdffiledump\ifdefined\Gread@jpg
+    \let\njit@Gread@jpg\Gread@jpg
+    \let\njit@Ginclude@jpg\Ginclude@jpg
+    \def\Gread@jpg#1{%
+      \njit@jpegscan{#1}%
+      \ifnjit@progjpeg
+        \global\njit@badjpegtrue
+        \ClassWarning{njit_thesis}{`#1' is a progressive JPEG.\MessageBreak
+          It is framed in red and its caption is red.\MessageBreak
+          \ifnum\pdfmajorversion>\@ne
+            A PDF 2.0 file cannot include it, so a red\MessageBreak
+            box takes its place.\MessageBreak
+          \fi
+          Open it in an image editor and save it as a\MessageBreak
+          standard (baseline) JPEG or as a PNG}%
+        \ifnum\pdfmajorversion>\@ne
+          \let\Gin@attr@hash\@empty
+          \def\Gin@llx{0}\let\Gin@lly\Gin@llx
+          \let\Gin@urx\njit@jpegw \let\Gin@ury\njit@jpegh
+          \expandafter\edef\csname #1 image\endcsname{%
+            \hbox to \njit@jpegw bp{\vrule width\z@ height\njit@jpegh bp\hfil}}%
+        \else
+          \njit@Gread@jpg{#1}%
+        \fi
+      \else
+        \njit@Gread@jpg{#1}%
+      \fi}%
+    \def\Ginclude@jpg#1{%
+      \ifnjit@progjpeg
+        \global\njit@progjpegfalse
+        \njit@redframe{\njit@Ginclude@jpg{#1}}%
+          {\ifnum\pdfmajorversion>\@ne PROGRESSIVE JPEG\fi}%
+      \else
+        \njit@Ginclude@jpg{#1}%
+      \fi}%
+  \fi\fi}
 
 % Every figure, table, and algorithm is placed with [htbp] unless you give
 % another placement: here, at the top or bottom of a page, or on a page of
@@ -265,9 +488,29 @@
   }{}%
 }
 
+% PDF bookmarks (the outline pane of a PDF viewer; WCAG 2.4.5). hyperref's
+% bookmarksnumbered option puts the chapter number or appendix letter in
+% front of each title ("1 Getting Started", "Appendix B Citation Styles").
+% Chapter titles go into the Table of Contents in uppercase, as NJIT
+% requires, but into the bookmarks as typed. \njit@bookmark adds a
+% bookmark for a front-matter page, which has no TOC entry.
+\PassOptionsToPackage{bookmarksnumbered}{hyperref}
+\newcommand{\njit@tocupper}[1]{\protect\texorpdfstring{\protect\MakeUppercase{#1}}{#1}}
+\AtBeginDocument{\providecommand\texorpdfstring[2]{#1}}
+\newcommand{\njit@bmappendix}{\protect\texorpdfstring{\appendixname}{Appendix}}
+\newcount\njit@bmcount
+\newcommand{\njit@bookmark}[1]{%
+  \ifdefined\pdfbookmark
+    \global\advance\njit@bmcount\@ne
+    \pdfbookmark[0]{#1}{njit.front.\the\njit@bmcount}%
+  \fi}
+
 % Chapters start a new page with the plain pagestyle (centered page number)
 \def\chapter{\clearpage \thispagestyle{plain} \global\@topnum\z@
-  \@afterindentfalse \secdef\@chapter\@schapter}
+  \@afterindentfalse \@ifstar\@schapter{\@dblarg\@chapter}}
+% (This is \secdef\@chapter\@schapter written out: with tagging on, LaTeX
+% 2026-06 and later replaces a \chapter that uses \secdef with its own
+% layout.)
 
 % Numbered chapters, and lettered appendices after \appendix
 \def\@chapter[#1]#2{%
@@ -276,12 +519,12 @@
     \refstepcounter{chapter}%
     \typeout{\@chapapp\space\thechapter.}%
     \ifnjit@appendix
-      \addcontentsline{toc}{appendix}{\protect\numberline{\appendixname~\thechapter}\protect\MakeUppercase{#1}}%
+      \addcontentsline{toc}{appendix}{\protect\numberline{\njit@bmappendix~\thechapter}\njit@tocupper{#1}}%
     \else
-      \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\protect\MakeUppercase{#1}}%
+      \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\njit@tocupper{#1}}%
     \fi
   \else
-    \addcontentsline{toc}{chapter}{\protect\MakeUppercase{#1}}%
+    \addcontentsline{toc}{chapter}{\njit@tocupper{#1}}%
   \fi
   \chaptermark{#1}%
   \@makechapterhead{#2}%
@@ -298,34 +541,41 @@
 % Heading layout for numbered chapters (centered, bold, uppercase)
 % The first paragraph after a chapter heading is flush left (GSO), whether
 % or not a blank line separates it from \chapter or \label. Since LaTeX
-% 2024-11-01, the end of the center environment inside the heading group
-% redefines \par to cancel the flush-left setting, and that redefinition
-% now survives the group; a blank line before the text then triggers it and
-% indents the paragraph. \@chapter and \@schapter therefore call \par
-% right after the heading, which uses up the redefinition (in older LaTeX,
-% this \par does nothing), and only then call \@afterheading.
+% 2024-11-01, the end of a center environment redefines \par to cancel the
+% flush-left setting, and that redefinition survives the heading group; a
+% blank line before the text then triggers it and indents the paragraph.
+% The heads no longer use a center environment, but a package or an older
+% copy of \@makechapterhead might, so \@chapter and \@schapter still call
+% \par right after the heading (it uses up such a redefinition and
+% otherwise does nothing), and only then call \@afterheading.
 \def\@makechapterhead#1{%
-  {\parindent \z@ \normalfont
-    \begin{center}\singlespacing
-      \ifnum \c@secnumdepth >\m@ne
-        \bfseries \@chapapp\space \thechapter\par
-        \vskip 8\p@
-      \fi
-      \bfseries \MakeUppercase{#1}\par
-    \end{center}
-    \nobreak
+  {\parindent \z@ \normalfont \singlespacing \centering \bfseries
+    \ifnum \c@secnumdepth >\m@ne
+      \@chapapp\space \thechapter\par
+      \vskip 8\p@
+    \fi
+    \MakeUppercase{#1}\par
+    \nobreak \njit@headskip
     \vskip 30\p@
   }}
 
 % Heading layout for unnumbered chapters
 \def\@makeschapterhead#1{%
-  {\parindent \z@ \normalfont
-    \begin{center}\singlespacing
-      \bfseries \MakeUppercase{#1}\par
-    \end{center}
-    \nobreak
+  {\parindent \z@ \normalfont \singlespacing \centering \bfseries
+    \MakeUppercase{#1}\par
+    \nobreak \njit@headskip
     \vskip 20\p@
   }}
+
+% The chapter heads and the front-matter page titles used to be set in a
+% center environment. With PDF tagging on (see main.tex), LaTeX tags a
+% center environment as a block of its own, which breaks the heading
+% structure, so they now use \centering. \njit@headskip adds the space
+% that the end of the center environment used to add (\topsep plus
+% \partopsep, unless more space is already there), so every page looks
+% exactly as before.
+\def\njit@headskip{\skip@\glueexpr\topsep+\partopsep\relax
+  \ifdim\lastskip<\skip@ \vskip-\lastskip \vskip\skip@ \fi}
 
 % Headings that run over one line are single-spaced (GSO). An X.x heading
 % has one blank (double-spaced) line above it; X.x.x, X.x.x.x, and
@@ -398,7 +648,7 @@
 % =============================================================
 % Column header line ("Chapter ... Page"), typeset when used so that it
 % picks up whatever text font the preamble selects.
-\newcommand{\njit@colhead}[2]{\hbox to\textwidth{\bfseries #1\hfil #2}}
+\newcommand{\njit@colhead}[2]{\hbox to\textwidth{\njit@artifact{\bfseries #1\hfil #2}}}
 
 % Multi-page continuation headers, "(Continued)" in bold (GSO).
 % The kernel inserts \@texttop at the top of each page's text after the page
@@ -415,6 +665,7 @@
   % No center environment or \singlespacing here: both add space above the
   % header, which would push it below the 1 in top margin.
   \global\setbox\njit@contbox\vbox{%
+    \njit@tagstop
     \hsize\textwidth \linewidth\textwidth \parindent\z@ \normalfont
     \setstretch{1}\bfseries\centering
     \vbox to\topskip{\vfil\hbox to\hsize{\hfil #1\hfil}}%
@@ -434,7 +685,26 @@
     \global\advance\headsep\njit@contht
     \global\njit@contshiftedtrue
   \fi
-  \vskip-\njit@contht \copy\njit@contbox}
+  \vskip-\njit@contht \njit@contcopy}
+% The repeated header is decoration: with tagging on, it is marked as an
+% artifact so that a screen reader does not read it on every page.
+\ExplSyntaxOn
+\cs_new_protected:Npn \njit@contcopy
+  {
+    \bool_lazy_and:nnTF
+      { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+      {
+        \sys_if_engine_pdftex:TF
+          { % in the output routine: write the marks directly
+            \tex_pdfliteral:D page {/Artifact~BMC}
+            \copy\njit@contbox
+            \tex_pdfliteral:D page {EMC}
+          }
+          { \tag_mc_begin:n { artifact } \copy\njit@contbox \tag_mc_end: }
+      }
+      { \copy\njit@contbox }
+  }
+\ExplSyntaxOff
 \newcommand{\njit@endcontinued}{%
   \clearpage
   \global\let\@texttop\relax
@@ -456,22 +726,32 @@
 \newcommand{\njit@listheading}[4][2ex]{%
   \clearpage
   \thispagestyle{plain}%
-  \begin{center}
-    \bfseries #2\par
+  \ifdefined\njit@listbm \njit@bookmark{\njit@listbm}\else \njit@bookmark{#2}\fi
+  \global\let\njit@listbm\@undefined
+  {\parindent\z@ \normalfont \centering \bfseries
+    \njit@starttitle{#2}#2\par\njit@stoptitle
     #3%
-  \end{center}
+    \njit@headskip}%
   \par\vspace{#1}%
   \njit@begincontinued{#2}{#4}}
 
+% Each entry of these lists is a link to its page, so a cross-reference
+% inside a caption (\cref{fig:a}) is printed without its own link there:
+% a link inside a link confuses screen readers.
+\def\njit@nolinks{%
+  \ifdefined\cref \let\njit@cref\cref \def\cref{\njit@cref*}\fi
+  \ifdefined\Cref \let\njit@Cref\Cref \def\Cref{\njit@Cref*}\fi
+  \ifdefined\hyperref \let\njit@ref\ref \def\ref{\njit@ref*}\fi}
+
 \renewcommand\tableofcontents{%
-  \njit@listheading{\contentsname}{\vskip 10pt\njit@colhead{Chapter}{Page}}{\njit@colhead{Chapter}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \@starttoc{toc}}%
+  \def\njit@listbm{Table of Contents}\njit@listheading{\contentsname}{\vskip 10pt\njit@colhead{Chapter}{Page}}{\njit@colhead{Chapter}{Page}}%
+  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{toc}}%
   \njit@endcontinued
 }
 
 \renewcommand\listoffigures{%
-  \njit@listheading{\listfigurename}{\vskip 10pt\njit@colhead{Figure}{Page}}{\njit@colhead{Figure}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \@starttoc{lof}}%
+  \def\njit@listbm{List of Figures}\njit@listheading{\listfigurename}{\vskip 10pt\njit@colhead{Figure}{Page}}{\njit@colhead{Figure}{Page}}%
+  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{lof}}%
   \njit@endcontinued
 }
 
@@ -481,20 +761,23 @@
   \@ifundefined{listofalgorithms}{}{%
     \let\l@algorithm\l@figure
     \renewcommand\listofalgorithms{%
-      \njit@listheading{LIST OF ALGORITHMS}{\vskip 10pt\njit@colhead{Algorithm}{Page}}{\njit@colhead{Algorithm}{Page}}%
-      {\singlespacing\emergencystretch=2.5em \@starttoc{loa}}%
+      \def\njit@listbm{List of Algorithms}\njit@listheading{LIST OF ALGORITHMS}{\vskip 10pt\njit@colhead{Algorithm}{Page}}{\njit@colhead{Algorithm}{Page}}%
+      {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{loa}}%
       \njit@endcontinued}}}
 
 \renewcommand\listoftables{%
-  \njit@listheading{\listtablename}{\vskip 10pt\njit@colhead{Table}{Page}}{\njit@colhead{Table}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \@starttoc{lot}}%
+  \def\njit@listbm{List of Tables}\njit@listheading{\listtablename}{\vskip 10pt\njit@colhead{Table}{Page}}{\njit@colhead{Table}{Page}}%
+  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{lot}}%
   \njit@endcontinued
 }
 
 \renewcommand{\@pnumwidth}{2.5em}
 \renewcommand{\@tocrmarg}{3.5em}
 
-% Entries: dot leaders, plain page numbers, one blank line between entries
+% Entries: dot leaders, plain page numbers, one blank line between entries.
+% The \njit@tochook calls let LaTeX's PDF tagging mark each entry as a
+% reference to its heading and skip the dot leaders; without tagging they
+% do nothing.
 \def\@dottedtocline#1#2#3#4#5{%
   \ifnum #1>\c@tocdepth \else
     \vskip \z@ plus .2pt
@@ -504,9 +787,34 @@
      \leavevmode
      \@tempdima #3\relax \advance\leftskip \@tempdima
      \advance\leftskip 1em \hbox{}\hskip -\leftskip
-     {#4}\nobreak\leaders\hbox{$\m@th \mkern \@dotsep mu.\mkern \@dotsep mu$}\hfill \nobreak
-     \hbox to\@pnumwidth{\hfil\normalfont #5}\par\vskip\njit@entrysep}%
+     \njit@tochook{text/before}{#1}{#4}{#5}%
+     {#4}%
+     \njit@tochook{text/after}{#1}{#4}{#5}%
+     \nobreak
+     \njit@tocleaders{\leaders\hbox{$\m@th \mkern \@dotsep mu.\mkern \@dotsep mu$}\hfill}%
+     \nobreak
+     \hbox to\@pnumwidth{\hfil\normalfont
+       \njit@tochook{page/before}{#1}{#4}{#5}%
+       #5%
+       \njit@tochook{page/after}{#1}{#4}{#5}}%
+     \par\vskip\njit@entrysep}%
   \fi}
+\ifdefined\UseHookWithArguments
+  \def\njit@tochook#1#2#3#4{%
+    \UseHookWithArguments{contentsline/#1}{4}{#2}{#3}{#4}%
+      {\@contentsline@destination}}
+\else
+  \def\njit@tochook#1#2#3#4{}
+\fi
+\ifdefined\SuspendTagging
+  \def\njit@tocleaders#1{%
+    \UseTaggingSocket{toc/leaders/before}\SuspendTagging{toc/leaders}%
+    #1%
+    \ResumeTagging{toc/leaders}\UseTaggingSocket{toc/leaders/after}}
+\else
+  \def\njit@tocleaders#1{#1}
+\fi
+\providecommand\@contentsline@destination{}
 
 \def\l@chapter{\@dottedtocline{1}{0pt}{1.8em}}
 \def\l@section{\@dottedtocline{1}{1.8em}{2.4em}}
@@ -634,13 +942,18 @@
 % Creator property (Acrobat's "Application", Preview's "Content creator"),
 % which also overrides any pdfcreator a student sets in the preamble. If
 % hyperref is not loaded, pdfTeX's \pdfinfo still records the version.
+% For accessibility (WCAG 2.4.2 and 3.1.1), the PDF also states its
+% language, English, so that screen readers pronounce it correctly, and
+% asks PDF viewers to show the title, not the file name, in the window bar.
 \newcommand{\njit@pdfcreator}{LaTeX with the NJIT thesis template, version \njit@version}
 \newcommand{\njit@pdfinfo}{%
   \ifdefined\hypersetup
     \hypersetup{pdftitle={\@title},pdfauthor={\@author},
-      pdfcreator={\njit@pdfcreator}}%
+      pdfcreator={\njit@pdfcreator},
+      pdflang={en-US},pdfdisplaydoctitle=true}%
   \else\ifdefined\pdfinfo
     \pdfinfo{/Creator (\njit@pdfcreator)}%
+    \pdfcatalog{/Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >>}%
   \fi\fi}
 
 % 1. Abstract Page
@@ -648,15 +961,15 @@
   \clearpage
   \pagestyle{empty}%
   \pagenumbering{Alph}%
-  \begin{center}
-    \singlespacing\bfseries
-    ABSTRACT\par
+  \njit@bookmark{Abstract}%
+  {\parindent\z@ \normalfont \singlespacing \centering \bfseries
+    \njit@starttitle{Abstract}ABSTRACT\par\njit@stoptitle
     \vskip 15pt
     \MakeUppercase{\@title}\par
     \vskip 15pt
     by \par \@author\par
     \vskip 15pt
-  \end{center}
+    \njit@headskip}%
   \par\@afterindentfalse\@afterheading
   \njit@abstract
   \clearpage
@@ -669,6 +982,7 @@
   \thispagestyle{empty}%
   \pagenumbering{roman}%
   \setcounter{page}{1}%
+  \njit@bookmark{Title Page}%
   \begin{center}
     \singlespacing\bfseries
     \MakeUppercase{\@title}\par
@@ -696,6 +1010,7 @@
   \ifnjit@thesis
     \null
   \else
+  \njit@bookmark{Copyright}%
   \begin{center}
     \vspace*{3.0in}
     Copyright \copyright\ \njit@gradyear\ by \@author\par
@@ -709,30 +1024,30 @@
 \newcommand{\makeapproval}{%
   \clearpage
   \thispagestyle{empty}%
-  \begin{center}
-    \singlespacing\bfseries
-    APPROVAL PAGE\par
+  \njit@bookmark{Approval Page}%
+  {\parindent\z@ \normalfont \singlespacing \centering \bfseries
+    \njit@starttitle{Approval Page}APPROVAL PAGE\par\njit@stoptitle
     \vskip 15pt
     \MakeUppercase{\@title}\par
     \vskip 15pt
-    \@author
-  \end{center}
+    \@author\par
+    \njit@headskip}%
   \vskip 0.4in
   {\singlespacing\raggedright\parindent\z@
-    \rule{\textwidth}{1.5pt}\par
+    \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
     \njit@advisorname, \njit@doctype\ \ifnjit@coadvisors Co-advisor\else Advisor\fi \hfill Date\par
     \njit@advisortitle\par
     \ifnjit@coadvisors
       \@for \njit@mem:=\njit@coadvisors \do{%
         \vfill
-        \rule{\textwidth}{1.5pt}\par
+        \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
         \expandafter\njit@printonecoadvisor\njit@mem
       }%
     \fi
     \ifnjit@members
       \@for \njit@mem:=\njit@committee \do{%
         \vfill
-        \rule{\textwidth}{1.5pt}\par
+        \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
         \expandafter\njit@printonemember\njit@mem
       }%
     \fi
@@ -753,21 +1068,22 @@
 \newcommand{\makebiography}{%
   \clearpage
   \thispagestyle{plain}%
-  \begin{center}
-    \bfseries BIOGRAPHICAL SKETCH
-  \end{center}
+  \njit@bookmark{Biographical Sketch}%
+  {\parindent\z@ \normalfont \centering \bfseries
+    \njit@starttitle{Biographical Sketch}BIOGRAPHICAL SKETCH\par\njit@stoptitle
+    \njit@headskip}%
   \vspace{10pt}
   \begin{tabbing}
     \hskip 1.5in \= \kill
-    \par\noindent {\bfseries Author:} \> \@author \\
-    \par\noindent {\bfseries Degree:} \> \njit@degreelevel \\
-    \par\noindent {\bfseries Date:} \> \njit@gradmonth~\njit@gradyear \\
+    \njit@tabtext{\bfseries Author:} \> \njit@tabtext{\@author} \\
+    \njit@tabtext{\bfseries Degree:} \> \njit@tabtext{\njit@degreelevel} \\
+    \njit@tabtext{\bfseries Date:} \> \njit@tabtext{\njit@gradmonth~\njit@gradyear} \\
   \end{tabbing}
   \par\noindent {\bfseries Undergraduate and Graduate Education:}
   \printdegrees
   \begin{tabbing}
     \hskip 1.5in \= \kill
-    \par\noindent {\bfseries Major:} \> \njit@major
+    \njit@tabtext{\bfseries Major:} \> \njit@tabtext{\njit@major}
   \end{tabbing}
   \printmypublications
   \clearpage
@@ -805,6 +1121,7 @@
   \ifdefined\njit@dedication
     \clearpage
     \thispagestyle{plain}%
+    \njit@bookmark{Dedication}%
     \begingroup
     \singlespacing
     \begin{center}
@@ -823,10 +1140,11 @@
   \ifdefined\njit@acknowledgment
     \clearpage
     \thispagestyle{plain}%
-    \begin{center}
-      \bfseries ACKNOWLEDGMENTS\par
+    \njit@bookmark{Acknowledgments}%
+    {\parindent\z@ \normalfont \centering \bfseries
+      \njit@starttitle{Acknowledgments}ACKNOWLEDGMENTS\par\njit@stoptitle
       \vskip 20\p@
-    \end{center}
+      \njit@headskip}%
     \par\@afterindentfalse\@afterheading
     \njit@acknowledgment
     \clearpage
@@ -843,7 +1161,7 @@
 
 \newcommand{\makelistofsymbols}{%
   \ifdefined\njit@symbols
-    \njit@listheading{\symheadingname}{\vskip 10pt}{}%
+    \def\njit@listbm{List of Symbols}\njit@listheading{\symheadingname}{\vskip 10pt}{}%
     {\singlespacing \njit@symbols}%
     \njit@endcontinued
   \fi
@@ -851,7 +1169,7 @@
 
 \newcommand{\makeglossaryofterms}{%
   \ifdefined\njit@glossaryofterms
-    \njit@listheading[0pt]{GLOSSARY OF TERMS}{\vskip 20\p@}{}%
+    \def\njit@listbm{Glossary of Terms}\njit@listheading[0pt]{GLOSSARY OF TERMS}{\vskip 20\p@}{}%
     {\singlespacing \njit@glossaryofterms}%
     \njit@endcontinued
   \fi
@@ -875,6 +1193,60 @@
 }{%
   \endlongtable
 }
+
+% Rules with PDF tagging on. LaTeX does not yet mark the rules of tables
+% (\hline, the | of a column, booktabs' \toprule, \midrule, \bottomrule) or
+% of ruled floats (the algorithm environment) as decoration, which
+% accessibility checkers report as untagged content. With tagging on, the
+% class marks them. Without tagging nothing changes.
+\ExplSyntaxOn
+\AddToHook{begindocument}{
+  \bool_lazy_and:nnT
+    { \cs_if_exist_p:N \tag_if_active_p: } { \tag_if_active_p: }
+    { \njit@tagrules }
+}
+\ExplSyntaxOff
+\def\njit@tagrules{%
+    \def\vline{\njit@artrule{\vrule \@width \arrayrulewidth}}%
+    \def\hline{%
+      \noalign{\ifnum0=`}\fi\njit@artrule{\hrule \@height \arrayrulewidth}%
+      \futurelet\reserved@a\@xhline}%
+    \ifdefined\@BTnormal
+      \def\@BTnormal{%
+        \njit@artrule{{\CT@arc@\hrule\@height\@thisrulewidth}}%
+        \futurenonspacelet\@tempa\@BTendrule}%
+    \fi
+    \ifdefined\fs@ruled
+      \let\njit@fs@ruled\fs@ruled
+      \def\fs@ruled{\njit@fs@ruled
+        \edef\@fs@pre{\noexpand\njit@artrule{\unexpanded\expandafter{\@fs@pre}}}%
+        \edef\@fs@post{\noexpand\njit@artrule{\unexpanded\expandafter{\@fs@post}}}%
+        \edef\@fs@mid{\noexpand\njit@artrule{\unexpanded\expandafter{\@fs@mid}}}}%
+    \fi}
+
+% Tables with PDF tagging on. The first row of every table is tagged as
+% its header row (the column headings, as GSO tables have), so a screen
+% reader can announce each cell with its heading. The List of Symbols and
+% Glossary of Terms have no heading row. Without tagging nothing changes.
+% For a table without column headings, type \tagpdfsetup{table/header-rows={}}
+% just before it, inside the table environment.
+\ExplSyntaxOn
+\AddToHook{begindocument}
+  {
+    \cs_if_exist:NT \l__tbl_header_rows_clist
+      { \tagpdfsetup{table/header-rows=1} }
+  }
+\cs_new_protected:Npn \njit@headerrows #1
+  {
+    \cs_if_exist:NT \l__tbl_header_rows_clist
+      { \tagpdfsetup{table/header-rows={#1}} }
+  }
+\AddToHook{env/symboltable/begin}{\njit@headerrows{}}
+\AddToHook{env/glossarytable/begin}{\njit@headerrows{}}
+% A long table (longtable environment) starts with its caption row, then
+% the row of column headings: both are header rows.
+\AddToHook{env/longtable/begin}{\njit@headerrows{1,2}}
+\ExplSyntaxOff
 
 % Same layout for the Glossary of Terms, with \term{term}{definition} rows
 % and a wider first column (default 1.5in).
@@ -922,12 +1294,12 @@
   \refstepcounter{chapter}% chapter A: resets per-chapter counters, sets \label target
   \chaptermark{#1}%
   % TOC line "APPENDIX  TITLE", no colon (GSO), aligned like APPENDIX A
-  \addcontentsline{toc}{appendix}{\protect\numberline{\appendixname}\protect\MakeUppercase{#1}}%
-  \begin{center}\singlespacing
-    \bfseries APPENDIX\par
+  \addcontentsline{toc}{appendix}{\protect\numberline{\njit@bmappendix}\njit@tocupper{#1}}%
+  {\parindent\z@ \normalfont \singlespacing \centering \bfseries
+    \njit@starttitle{Appendix: #1}APPENDIX\par
     \vskip 12pt
-    \MakeUppercase{#1}
-  \end{center}
+    \MakeUppercase{#1}\par\njit@stoptitle
+    \nobreak\njit@headskip}%
   \par\nobreak\vskip 30\p@
   \@afterindentfalse\@afterheading
 }
@@ -958,13 +1330,153 @@
 \renewcommand\footnoterule{%
   \kern-3\p@
   \vskip 10pt
-  \hrule \@width .4\columnwidth
+  \njit@artrule{\hrule \@width .4\columnwidth}%
   \kern 2.6\p@}
 
 \renewcommand\@makefntext[1]{%
   \parindent 1em%
   \noindent
   \hb@xt@0.4em{\hss\@makefnmark}#1}
+
+% Theorems with PDF tagging on. LaTeX's tagging code replaces the amsthm
+% internals that start a theorem, but cleveref (loaded in packages.tex)
+% sends every theorem through its own copy of the old code, which then
+% stops the build with "Something's wrong--perhaps a missing \item". When
+% tagging is on, cleveref's copy is pointed back to the tagging version.
+% Without tagging nothing changes.
+\AddToHook{package/cleveref/after}{\AtBeginDocument{%
+  \ifdefined\cref@thmoptarg
+    \def\njit@tmp{\endblockenv}%
+    \ifx\@endtheorem\njit@tmp
+      \def\cref@thmoptarg[#1]#2#3#4{\cref@thmnoarg{#2}{#3}{#4}}%
+    \fi
+  \fi}}
+% LaTeX's tagging versions of theorems and proofs space them a little
+% differently: they add \partopsep above a theorem but not above a
+% proof, and \parsep around displayed equations, and the first line of a
+% proof is indented after "Proof.". Put the spacing back so the pages
+% look the same with and without tagging.
+% (With tagging, a \label right after \begin{theorem} would also add a
+% space after the theorem's heading.)
+\def\njit@thmlabelspace{\@ifnextchar\label\njit@thmlabel{}}
+\def\njit@thmlabel\label#1{\label{#1}\ignorespaces}
+\AddToHook{package/amsthm/after}{\AtBeginDocument{%
+  \def\njit@tmp{\endblockenv}%
+  \ifx\@endtheorem\njit@tmp
+    \let\njit@tagbegintheorem\@begintheorem
+    \def\@begintheorem#1#2[#3]{\partopsep\z@ \parsep\z@
+      \njit@tagbegintheorem{#1}{#2}[{#3}]\njit@thmlabelspace}%
+    \AddToHook{env/proof/begin}{%
+      \ifvmode\addvspace{\glueexpr 6\p@ \@plus 6\p@ + \partopsep\relax}\fi
+      \parsep\z@ \AddToHookNext{para/begin}{\OmitIndent}}%
+  \fi}}
+
+% Code listings with PDF tagging on. The listings package (loaded in
+% packages.tex) has no tagging support of its own yet, and with tagging on
+% each lstlisting breaks the structure of the rest of the chapter. When
+% tagging is on, lstlisting is redefined the way the LaTeX team does it
+% for its own documentation: the listing becomes one "code" block, each
+% line a code line. The extra space is set to zero so the listing is
+% spaced almost as it is without tagging. Without tagging nothing changes.
+\ExplSyntaxOn
+\AddToHook{package/listings/after}
+  {
+    \bool_lazy_and:nnT
+      { \cs_if_exist_p:N \IfInstanceExistsTF }
+      { \IfInstanceExistsTF { blockenv } { quote } { \c_true_bool } { \c_false_bool } }
+      {
+        \cs_if_exist:NTF \SimpleBlockEnv
+          { \njit@taglistings@new } % LaTeX 2026-06 and later
+          { \njit@taglistings }     % LaTeX 2025-11
+      }
+  }
+% LaTeX 2026-06 and later: the LaTeX team's own code for its documentation
+% (tagpdfdocu-patches.sty), without the parts for line numbers and captions
+\cs_new_protected:Npn \njit@taglistings@new
+  {
+    \DeclareInstance{blockenv}{lstlisting}{std}
+      {
+        name                   = lstlisting ,
+        tag-name               = verbatim ,
+        tag-attr-class         = ,
+        tagging-recipe         = standard ,
+        inner-level-counter    = ,
+        transparent-level      = true ,
+        block-instance         = lstlisting ,
+        inner-instance         = ,
+        final-code             = \AssignStructureRole{para/textblock}
+                                   {\UseStructureName{block/verbatim/codeline}}\ignorespaces ,
+        tagging-suppress-paras = true
+      }
+    \DeclareInstance{block}{lstlisting-1}{std}
+      { left-margin = 0pt , para-vspace = 0pt , begin-vspace = 0pt , end-vspace = 0pt }
+    \DeclareInstanceCopy{block}{lstlisting-2}{lstlisting-1}
+    \DeclareInstanceCopy{block}{lstlisting-3}{lstlisting-1}
+    \DeclareInstanceCopy{block}{lstlisting-4}{lstlisting-1}
+    \DeclareInstanceCopy{block}{lstlisting-5}{lstlisting-1}
+    \DeclareInstanceCopy{block}{lstlisting-6}{lstlisting-1}
+    \def\lst@EveryDisplay
+      {
+        \MathCollectFalse
+        \ifx\lst@float\relax
+          \SimpleBlockEnv{lstlisting}{}
+        \else
+          \SimpleBlockEnv{lstlisting}{tagging-recipe~=~standalone}
+        \fi
+      }
+    \lst@AddToHook{PreInit}
+      {
+        \ifhmode
+          \UseTaggingSocket{inline/begin}{tag=\UseStructureName{text/verb}}
+        \fi
+      }
+    \lst@AddToHook{DeInit}
+      {
+        \ifhmode
+          \UseTaggingSocket{inline/end}
+        \else
+          \edef\@current@float@struct{\UseName{tag_get:n}{struct_num}}
+          \BlockEnvEnd
+        \fi
+      }
+  }
+\cs_new_protected:Npn \njit@taglistings
+  {
+    \DeclareInstance{blockenv}{lstlisting}{display}
+      {
+        name                   = lstlisting ,
+        tag-name               = verbatim ,
+        tag-attr-class         = ,
+        tagging-recipe         = standard ,
+        inner-level-counter    = ,
+        increment-level        = false ,
+        setup-code             = ,
+        block-instance         = displayblock ,
+        inner-instance         = ,
+        final-code             = \tagpdfsetup{paratag=codeline}\ignorespaces ,
+        tagging-suppress-paras = true
+      }
+    \lst@UserCommand\lstrenewenvironment##1##2##{
+        \cs_undefine:c{##1@}
+        \let\lst@arg\@empty
+        \lst@XConvert{##1}\@nil
+        \expandafter\lstnewenvironment@\lst@arg{##1}{##2}}
+    \lstrenewenvironment{lstlisting}[2][]
+      {
+        \MathCollectFalse
+        \UseInstance{blockenv}{lstlisting}
+          {begin-vspace=0pt,begin-extra-vspace=0pt,end-vspace=0pt,end-extra-vspace=0pt}
+        \lst@TestEOLChar{##2}
+        \lstset{##1}
+        \csname\@lst @SetFirstNumber\endcsname
+      }
+      {
+        \@nobreakfalse
+        \csname\@lst @SaveFirstNumber\endcsname
+        \endblockenv
+      }
+  }
+\ExplSyntaxOff
 
 % =============================================================
 % 12. Compatibility with older versions of this class
@@ -1000,7 +1512,7 @@
 
 % Old List of Symbols environment and symbol-definition macros
 \newenvironment{symbolslist}{%
-  \njit@listheading{\symheadingname}{\vskip 10pt}{}%
+  \def\njit@listbm{List of Symbols}\njit@listheading{\symheadingname}{\vskip 10pt}{}%
   \begin{singlespace}
 }{%
   \end{singlespace}

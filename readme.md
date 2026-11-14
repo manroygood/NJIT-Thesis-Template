@@ -23,6 +23,7 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
 ## Requirements
 
 - A LaTeX distribution from 2021 or later (TeX Live, MacTeX, or MiKTeX), because the template uses version 3 of `siunitx`. Overleaf works without any installation.
+- For an accessible (tagged) PDF, which the GSO's accessibility checklist asks for, and to compile the guide: LaTeX from November 2025 or later (TeX Live 2025 or later; on Overleaf, set the TeX Live version to 2025 or later). Tested with TeX Live 2025 and 2026.
 - A full installation includes every package the template needs. With a smaller one (BasicTeX, or `texlive-latex-base` on Linux), Appendix C.3 of the guide explains how to install missing packages.
 - The `biber` program, for the bibliography. It is part of every full installation.
 
@@ -46,7 +47,9 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
 
 4. **Appendices labeled the GSO's way.** One appendix (`\oneappendix{Title}` in `appendix.tex`) is labeled APPENDIX with no letter; several (`\chapter{Title}` in `appendixA.tex`, `appendixB.tex`, ...) are labeled APPENDIX A, APPENDIX B, and so on.
 
-5. **A guide that teaches.** The guide demonstrates every heading level, theorem environments, numbered equations, figures and subfigures, `booktabs` and grid tables, a landscape table, a table that runs over several pages, code listings, numbered algorithms with a List of Algorithms, units with `siunitx`, footnotes, cross-references with `cleveref`, and a two-column List of Symbols and Glossary of Terms. It also covers exporting plots from MATLAB, Mathematica, and Python, permission to reuse figures, choosing a citation style, and a checklist of the problems that most often cause the GSO to return a document.
+5. **Accessible PDFs.** Uncomment the `\DocumentMetadata` line at the top of `main.tex` and the PDF is tagged for screen readers, with its language and title set, alt text for figures, header rows in tables, and bookmarks for every part of the front matter. The guide is built this way and passes veraPDF's PDF/UA-2 check. Section 5.5 of the guide follows the GSO's PDF Accessibility Checklist step by step. A progressive JPEG, which a tagged PDF cannot include, is framed in red with a red caption and named in the log.
+
+6. **A guide that teaches.** The guide demonstrates every heading level, theorem environments, numbered equations, figures and subfigures, `booktabs` and grid tables, a landscape table, a table that runs over several pages, code listings, numbered algorithms with a List of Algorithms, units with `siunitx`, footnotes, cross-references with `cleveref`, and a two-column List of Symbols and Glossary of Terms. It also covers exporting plots from MATLAB, Mathematica, and Python, permission to reuse figures, choosing a citation style, making the PDF accessible, and a checklist of the problems that most often cause the GSO to return a document.
 
 ---
 

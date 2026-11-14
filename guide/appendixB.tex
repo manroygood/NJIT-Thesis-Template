@@ -12,11 +12,24 @@
 
 % \stylesample{Name}{file} inserts citation-styles/style-file.pdf as a
 % section of this appendix, with the heading, Table of Contents line, and
-% page number of the thesis.
+% page number of the thesis. The inserted page is a picture to a screen
+% reader, so alt= describes it and points to the tagged PDF of the page.
 \newcommand{\stylesample}[2]{%
   \IfFileExists{citation-styles/style-#2.pdf}
-    {\includepdf[pages=1,pagecommand={\thispagestyle{plain}%
-       \section{#1}\label{sec:style-#2}}]{citation-styles/style-#2.pdf}}
+    {% Recent pdfpages turns tagging off while it inserts a page, which
+     % would leave the heading and page number untagged; keep it on.
+     \begingroup
+     \expandafter\let\csname AM@SuspendTagging\endcsname\relax
+     \expandafter\let\csname AM@ResumeTagging\endcsname\relax
+     \includepdf[pages=1,pagecommand={\thispagestyle{plain}%
+       \section{#1}\label{sec:style-#2}},
+       alt={Sample page for the #1 citation style: its main features, how
+         to type sources in references.bib for it, and the reference list it
+         produces from this guide's sample sources. A version of this page
+         that screen readers can read is the file
+         guide/citation-styles/style-#2.pdf in the template.}]%
+      {citation-styles/style-#2.pdf}%
+     \endgroup}
     {\section{#1}\label{sec:style-#2}%
      The sample page for this style is missing. Run \texttt{latexmk} in the
      \texttt{citation-styles} folder to build it.\clearpage}}
