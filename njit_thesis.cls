@@ -1338,18 +1338,17 @@
   \noindent
   \hb@xt@0.4em{\hss\@makefnmark}#1}
 
-% Theorems with PDF tagging on. LaTeX's tagging code replaces the amsthm
-% internals that start a theorem, but cleveref (loaded in packages.tex)
-% sends every theorem through its own copy of the old code, which then
-% stops the build with "Something's wrong--perhaps a missing \item". When
-% tagging is on, cleveref's copy is pointed back to the tagging version.
-% Without tagging nothing changes.
+% Theorems that share a counter, such as \newtheorem{lemma}[theorem]{Lemma}.
+% cleveref (loaded in packages.tex) starts them with its own copy of the
+% amsthm code. With LaTeX 2025-11 that copy records the counter's name,
+% so \cref printed "Theorem 3.1" for a lemma or definition; with tagging
+% on it also stops the build with "Something's wrong--perhaps a missing
+% \item". Instead, tell cleveref that the counter belongs to this kind of
+% theorem (\crefalias, local to the environment) and use amsthm's own
+% code. Newer LaTeX does not take this path, so nothing changes there.
 \AddToHook{package/cleveref/after}{\AtBeginDocument{%
   \ifdefined\cref@thmoptarg
-    \def\njit@tmp{\endblockenv}%
-    \ifx\@endtheorem\njit@tmp
-      \def\cref@thmoptarg[#1]#2#3#4{\cref@thmnoarg{#2}{#3}{#4}}%
-    \fi
+    \def\cref@thmoptarg[#1]#2#3#4{\crefalias{#3}{#1}\cref@thmnoarg{#2}{#3}{#4}}%
   \fi}}
 % LaTeX's tagging versions of theorems and proofs space them a little
 % differently: they add \partopsep above a theorem but not above a
