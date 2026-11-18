@@ -110,7 +110,8 @@ Your dissertation will be posted online, so it must be readable by people who us
 \item \textbf{Alt text.} Give every figure a short description, one or two sentences on what it shows and why it matters, with the \texttt{alt} key:
 \begin{verbatim}
 \includegraphics[alt={Plot of displacement against time for two
-  damped oscillations; the dashed curve dies out within 4 s.}]{plot.pdf}
+  damped oscillations; the dashed curve dies out within 4 s.}]
+  {plot.pdf}
 \end{verbatim}
 Describe what a reader should learn from the figure, not every detail; the caption and text can carry the rest. Every figure in this guide has alt text; see the \texttt{.tex} files of \cref{ch:figtables} for examples. An image that is pure decoration, with nothing to describe, is marked \verb+\includegraphics[artifact]{file}+ instead, so screen readers skip it.
 \item \textbf{Language and tagging.} Just above \verb+\documentclass+ in \texttt{main.tex} is the line
