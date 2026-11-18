@@ -1232,7 +1232,7 @@
 % Tables with PDF tagging on. The first row of every table is tagged as
 % its header row (the column headings, as GSO tables have), so a screen
 % reader can announce each cell with its heading. The List of Symbols and
-% Glossary of Terms have no heading row. Without tagging nothing changes.
+% Glossary of Terms have no heading row; their first column is the header. Without tagging nothing changes.
 % For a table without column headings, type \tagpdfsetup{table/header-rows={}}
 % just before it, inside the table environment.
 \ExplSyntaxOn
@@ -1246,8 +1246,17 @@
     \cs_if_exist:NT \l__tbl_header_rows_clist
       { \tagpdfsetup{table/header-rows={#1}} }
   }
-\AddToHook{env/symboltable/begin}{\njit@headerrows{}}
-\AddToHook{env/glossarytable/begin}{\njit@headerrows{}}
+% In the List of Symbols and Glossary of Terms the first column (the
+% symbol or term) is the header of its row, so a screen reader announces
+% each meaning with its symbol and Acrobat's "Tables should have headers"
+% check passes.
+\cs_new_protected:Npn \njit@headercolumns #1
+  {
+    \cs_if_exist:NT \l__tbl_header_columns_clist
+      { \tagpdfsetup{table/header-columns={#1}} }
+  }
+\AddToHook{env/symboltable/begin}{\njit@headerrows{}\njit@headercolumns{1}}
+\AddToHook{env/glossarytable/begin}{\njit@headerrows{}\njit@headercolumns{1}}
 % A long table (longtable environment) starts with its caption row, then
 % the row of column headings: both are header rows.
 \AddToHook{env/longtable/begin}{\njit@headerrows{1,2}}
