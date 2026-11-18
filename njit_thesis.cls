@@ -89,16 +89,11 @@
 % text is a heading, a paragraph, a list, a table, or a figure, so that
 % screen readers can read the thesis. LaTeX tags its own commands; these
 % helpers tag the parts that this class typesets itself. Without tagging,
-% or with a LaTeX older than 2025, they do nothing.
-% \njit@starttitle{Title} ... \njit@stoptitle: the text in between is a
-%   chapter-level heading (H1), and a new chapter-level section starts.
-% \njit@artifact{...}: decoration (rules, column headers, repeated
-%   "(Continued)" lines) that a screen reader should skip.
+% or with a LaTeX older than 2025-11, they do nothing.
 \ExplSyntaxOn
 % \njit@starttitle{Title} ... \njit@stoptitle: the class's own chapter-level
-% headings start a new section of the PDF's structure, titled Title, with
-% the text in between as its heading (LaTeX's sectioning sockets, which
-% exist in LaTeX 2025-11 and later)
+% headings (front matter, lists) start a new section of the PDF's
+% structure, titled Title, with the text in between as its heading (H1)
 \cs_new_protected:Npn \njit@starttitle #1
   {
     \str_if_exist:cT { l__socket_tagsupport/sec/begin_plug_str }
@@ -118,6 +113,8 @@
     \str_if_exist:cT { l__socket_tagsupport/sec/title/end_plug_str }
       { \UseTaggingSocket{sec/title/end} }
   }
+% \njit@artifact{...}: decoration (column headers of the lists) that a
+% screen reader should skip
 \cs_new_protected:Npn \njit@artifact #1
   {
     \bool_lazy_and:nnTF
@@ -435,8 +432,7 @@
   \let\@listi\njit@listi \let\@listI\njit@listi
   \let\@listii\njit@listii \let\@listiii\njit@listiii}
 \AtBeginEnvironment{itemize}{\njit@liststyle}
-% Source code and pseudocode are single-spaced (GSO). \par first, so the
-% paragraph before keeps double spacing.
+\AtBeginEnvironment{enumerate}{\njit@liststyle}
 % Verbatim text is single-spaced, and the lines just above and below it are
 % one double-spaced line away, as if it were a line of the paragraph, with
 % no extra paragraph space (GSO).
@@ -445,10 +441,11 @@
   \setstretch{1}}
 % Below it, the next line already has double-spaced leading of its own.
 \AtEndEnvironment{verbatim}{\@topsepadd\z@}
+% Source code and pseudocode are single-spaced (GSO). \par first, so the
+% paragraph before keeps double spacing.
 \AtBeginEnvironment{lstlisting}{\par\setstretch{1}}
 \AtBeginEnvironment{algorithmic}{\par\setstretch{1}}
 \AtBeginEnvironment{longtable}{\setstretch{1}}
-\AtBeginEnvironment{enumerate}{\njit@liststyle}
 
 \AtEndPreamble{%
   \@ifpackageloaded{biblatex}{%
@@ -495,6 +492,11 @@
 % requires, but into the bookmarks as typed. \njit@bookmark adds a
 % bookmark for a front-matter page, which has no TOC entry.
 \PassOptionsToPackage{bookmarksnumbered}{hyperref}
+% The PDF states its language, English, so that screen readers pronounce it
+% correctly, and asks PDF viewers to show the title, not the file name, in
+% the window bar (WCAG 3.1.1 and 2.4.2). hyperref takes these two options
+% only before \begin{document}, so they are passed to it here.
+\PassOptionsToPackage{pdflang=en-US,pdfdisplaydoctitle=true}{hyperref}
 \newcommand{\njit@tocupper}[1]{\protect\texorpdfstring{\protect\MakeUppercase{#1}}{#1}}
 \AtBeginDocument{\providecommand\texorpdfstring[2]{#1}}
 \newcommand{\njit@bmappendix}{\protect\texorpdfstring{\appendixname}{Appendix}}
@@ -865,8 +867,9 @@
 \def\njit@advisortitle{\@latex@warning@no@line{No advisor title given}}
 
 % Optional co-advisor(s): \coadvisor{Name}{Title, Institution}. When one is
-% given, the advisor's line also reads "Co-advisor" (lowercase a, GSO), and the co-advisors are
-% listed right after the advisor, before the committee members.
+% given, the advisor's line also reads "Co-advisor" (lowercase a, GSO),
+% and the co-advisors are listed right after the advisor, before the
+% committee members.
 \newif\ifnjit@coadvisors
 \def\njit@coadvisors{}
 \newcommand{\coadvisor}[2]{%
@@ -890,7 +893,8 @@
   \fi
 }
 
-% Degrees for the biographical sketch: \degreeearned{Degree}{University, City, State, Year}
+% Degrees for the biographical sketch:
+%   \degreeearned{Degree}{University, City, State, Year}
 \newif\ifnjit@degrees
 \def\njit@degrees{}
 \newcommand{\degreeearned}[2]{%
@@ -941,16 +945,13 @@
 % biography.tex, after \begin{document}. The template version goes in the
 % Creator property (Acrobat's "Application", Preview's "Content creator"),
 % which also overrides any pdfcreator a student sets in the preamble. If
-% hyperref is not loaded, pdfTeX's \pdfinfo still records the version.
-% For accessibility (WCAG 2.4.2 and 3.1.1), the PDF also states its
-% language, English, so that screen readers pronounce it correctly, and
-% asks PDF viewers to show the title, not the file name, in the window bar.
+% hyperref is not loaded, pdfTeX's \pdfinfo still records the version, and
+% the language and the title display are set directly.
 \newcommand{\njit@pdfcreator}{LaTeX with the NJIT thesis template, version \njit@version}
 \newcommand{\njit@pdfinfo}{%
   \ifdefined\hypersetup
     \hypersetup{pdftitle={\@title},pdfauthor={\@author},
-      pdfcreator={\njit@pdfcreator},
-      pdflang={en-US},pdfdisplaydoctitle=true}%
+      pdfcreator={\njit@pdfcreator}}%
   \else\ifdefined\pdfinfo
     \pdfinfo{/Creator (\njit@pdfcreator)}%
     \pdfcatalog{/Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >>}%
@@ -1021,10 +1022,9 @@
 }
 
 % 4. Approval Page
-% The signature line is drawn with \vrule rather than \rule: from LaTeX
-% 2026-11 on, \rule marks itself as an artifact and then reopens ordinary
-% content, which put five stray pieces of content on the approval page
-% (PDF/UA-2: "Sect shall not contain content items").
+% Signature line. It is drawn with \vrule, not \rule: from LaTeX 2026-11
+% on, \rule tags itself as decoration and then reopens ordinary content,
+% which leaves untagged content on the page with tagging on.
 \def\njit@sigrule{\leavevmode\hbox{\vrule \@width\textwidth \@height 1.5\p@ \@depth\z@}}
 \newcommand{\makeapproval}{%
   \clearpage
@@ -1094,13 +1094,21 @@
   \clearpage
 }
 
+% With no \degreeearned, the list is left out (an empty itemize would stop
+% the build with "missing \item") and the log says so.
 \def\printdegrees{%
-  \begin{itemize}
-    \singlespacing
-    \@for \njit@deg:=\njit@degrees \do{%
-      \expandafter\njit@printonedegree\njit@deg
-    }%
-  \end{itemize}%
+  \ifnjit@degrees
+    \begin{itemize}
+      \singlespacing
+      \@for \njit@deg:=\njit@degrees \do{%
+        \expandafter\njit@printonedegree\njit@deg
+      }%
+    \end{itemize}%
+  \else
+    \par
+    \ClassWarning{njit_thesis}{No \protect\degreeearned\space given for the
+      Biographical Sketch}%
+  \fi
 }
 \def\njit@printonedegree#1#2{%
   \item #1\par
@@ -1180,8 +1188,8 @@
   \fi
 }
 
-% Two-column table for the List of Symbols and Glossary of Terms (GSO: "a simple table with two
-% columns"). Usage, in listofsymbols.tex:
+% Two-column table for the List of Symbols and Glossary of Terms (GSO: "a
+% simple table with two columns"). Usage, in listofsymbols.tex:
 %   \begin{symboltable}
 %   \sym{$E$}{Energy of a physical system}
 %   \end{symboltable}
@@ -1197,6 +1205,15 @@
     >{\raggedright\arraybackslash}p{\dimexpr\textwidth-\njit@symcolwidth-2\tabcolsep\relax}@{}}%
 }{%
   \endlongtable
+}
+
+% Same layout for the Glossary of Terms, with \term{term}{definition} rows
+% and a wider first column (default 1.5in).
+\newenvironment{glossarytable}[1][1.5in]{%
+  \def\term##1##2{\sym{##1}{##2}}%
+  \symboltable[#1]%
+}{%
+  \endsymboltable
 }
 
 % Rules with PDF tagging on. LaTeX does not yet mark the rules of tables
@@ -1231,10 +1248,9 @@
 
 % Tables with PDF tagging on. The first row of every table is tagged as
 % its header row (the column headings, as GSO tables have), so a screen
-% reader can announce each cell with its heading. The List of Symbols and
-% Glossary of Terms have no heading row; their first column is the header. Without tagging nothing changes.
-% For a table without column headings, type \tagpdfsetup{table/header-rows={}}
-% just before it, inside the table environment.
+% reader can announce each cell with its heading. For a table without
+% column headings, type \tagpdfsetup{table/header-rows={}} just before it,
+% inside the table environment. Without tagging nothing changes.
 \ExplSyntaxOn
 \AddToHook{begindocument}
   {
@@ -1262,15 +1278,6 @@
 \AddToHook{env/longtable/begin}{\njit@headerrows{1,2}}
 \ExplSyntaxOff
 
-% Same layout for the Glossary of Terms, with \term{term}{definition} rows
-% and a wider first column (default 1.5in).
-\newenvironment{glossarytable}[1][1.5in]{%
-  \def\term##1##2{\sym{##1}{##2}}%
-  \symboltable[#1]%
-}{%
-  \endsymboltable
-}
-
 % =============================================================
 % 10. Main body and appendices
 % =============================================================
@@ -1295,7 +1302,8 @@
 }
 
 % For a single appendix: \oneappendix{Title}
-% NJIT requires that a single appendix has no letter label (not "Appendix A", just "APPENDIX").
+% NJIT requires that a single appendix has no letter label (not
+% "Appendix A", just "APPENDIX").
 \newcommand{\oneappendix}[1]{%
   \par
   \njit@checktitle{oneappendix}{#1}%
@@ -1384,17 +1392,17 @@
       \parsep\z@ \AddToHookNext{para/begin}{\OmitIndent}}%
   \fi}}
 
-% Code listings with PDF tagging on. The listings package (loaded in
-% packages.tex) has no tagging support of its own yet, and with tagging on
-% each lstlisting breaks the structure of the rest of the chapter. When
-% tagging is on, lstlisting is redefined the way the LaTeX team does it
-% for its own documentation: the listing becomes one "code" block, each
-% line a code line. The extra space is set to zero so the listing is
-% spaced almost as it is without tagging. Without tagging nothing changes.
-% LaTeX 2026-11 and later do this themselves: with tagging on they load
-% latex-lab-listings right after listings. The class then leaves listings
-% alone, because doing it twice closes every listing twice and stops the
-% build with "The number of automatic begin and end para hooks differ".
+% Code listings with PDF tagging on. Before LaTeX 2026-11, LaTeX had no
+% tagging support for the listings package (loaded in packages.tex), and
+% each lstlisting broke the structure of the rest of the chapter. For those
+% versions, with tagging on, the class redefines lstlisting the way the
+% LaTeX team does for its own documentation: the listing becomes one
+% "code" block, each line a code line, with the extra space set to zero so
+% the listing is spaced almost as it is without tagging. LaTeX 2026-11 and
+% later load their own support (latex-lab-listings) right after listings;
+% the class then leaves listings alone, because doing it twice closes every
+% listing twice and stops the build with "The number of automatic begin
+% and end para hooks differ". Without tagging nothing changes.
 \ExplSyntaxOn
 \AddToHook{package/listings/after}[njit/listings]
   {
@@ -1412,7 +1420,7 @@
   }
 % LaTeX's own listings support must be loaded first, so the test above sees it
 \DeclareHookRule{package/listings/after}{latex-lab-firstaid}{before}{njit/listings}
-% LaTeX 2026-06 and later: the LaTeX team's own code for its documentation
+% LaTeX 2026-06 to 2026-09: the LaTeX team's own code for its documentation
 % (tagpdfdocu-patches.sty), without the parts for line numbers and captions
 \cs_new_protected:Npn \njit@taglistings@new
   {
@@ -1462,6 +1470,7 @@
         \fi
       }
   }
+% LaTeX 2025-11
 \cs_new_protected:Npn \njit@taglistings
   {
     \DeclareInstance{blockenv}{lstlisting}{display}
