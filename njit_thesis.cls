@@ -1273,9 +1273,17 @@
   }
 \AddToHook{env/symboltable/begin}{\njit@headerrows{}\njit@headercolumns{1}}
 \AddToHook{env/glossarytable/begin}{\njit@headerrows{}\njit@headercolumns{1}}
-% A long table (longtable environment) starts with its caption row, then
-% the row of column headings: both are header rows.
-\AddToHook{env/longtable/begin}{\njit@headerrows{1,2}}
+% A long table (longtable environment): the row of column headings is a
+% header row, and so is the caption row above it if the table has a
+% \caption. A table with \endfirsthead or \endhead (as the guide's long
+% tables have) uses those rows as its header rows instead. Whether there
+% is a caption is known only after the first row, so the second header row
+% is \njit@ltsecondrow, which a caption sets to 2; LaTeX reads it when the
+% table ends, and row 0 does not exist, so it adds nothing.
+\def\njit@ltsecondrow{0}
+\AddToHook{env/longtable/begin}
+  {\gdef\njit@ltsecondrow{0}\njit@headerrows{1,\njit@ltsecondrow}}
+\AddToHook{cmd/LT@makecaption/after}{\gdef\njit@ltsecondrow{2}}
 \ExplSyntaxOff
 
 % =============================================================
