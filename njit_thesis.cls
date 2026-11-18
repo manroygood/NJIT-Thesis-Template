@@ -1021,6 +1021,11 @@
 }
 
 % 4. Approval Page
+% The signature line is drawn with \vrule rather than \rule: from LaTeX
+% 2026-11 on, \rule marks itself as an artifact and then reopens ordinary
+% content, which put five stray pieces of content on the approval page
+% (PDF/UA-2: "Sect shall not contain content items").
+\def\njit@sigrule{\leavevmode\hbox{\vrule \@width\textwidth \@height 1.5\p@ \@depth\z@}}
 \newcommand{\makeapproval}{%
   \clearpage
   \thispagestyle{empty}%
@@ -1034,20 +1039,20 @@
     \njit@headskip}%
   \vskip 0.4in
   {\singlespacing\raggedright\parindent\z@
-    \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
+    \njit@artifactpar{\njit@sigrule}%
     \njit@advisorname, \njit@doctype\ \ifnjit@coadvisors Co-advisor\else Advisor\fi \hfill Date\par
     \njit@advisortitle\par
     \ifnjit@coadvisors
       \@for \njit@mem:=\njit@coadvisors \do{%
         \vfill
-        \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
+        \njit@artifactpar{\njit@sigrule}%
         \expandafter\njit@printonecoadvisor\njit@mem
       }%
     \fi
     \ifnjit@members
       \@for \njit@mem:=\njit@committee \do{%
         \vfill
-        \njit@artifactpar{\rule{\textwidth}{1.5pt}}%
+        \njit@artifactpar{\njit@sigrule}%
         \expandafter\njit@printonemember\njit@mem
       }%
     \fi
@@ -1377,18 +1382,27 @@
 % for its own documentation: the listing becomes one "code" block, each
 % line a code line. The extra space is set to zero so the listing is
 % spaced almost as it is without tagging. Without tagging nothing changes.
+% LaTeX 2026-11 and later do this themselves: with tagging on they load
+% latex-lab-listings right after listings. The class then leaves listings
+% alone, because doing it twice closes every listing twice and stops the
+% build with "The number of automatic begin and end para hooks differ".
 \ExplSyntaxOn
-\AddToHook{package/listings/after}
+\AddToHook{package/listings/after}[njit/listings]
   {
-    \bool_lazy_and:nnT
-      { \cs_if_exist_p:N \IfInstanceExistsTF }
-      { \IfInstanceExistsTF { blockenv } { quote } { \c_true_bool } { \c_false_bool } }
+    \IfPackageLoadedTF { latex-lab-listings } { }
       {
-        \cs_if_exist:NTF \SimpleBlockEnv
-          { \njit@taglistings@new } % LaTeX 2026-06 and later
-          { \njit@taglistings }     % LaTeX 2025-11
+        \bool_lazy_and:nnT
+          { \cs_if_exist_p:N \IfInstanceExistsTF }
+          { \IfInstanceExistsTF { blockenv } { quote } { \c_true_bool } { \c_false_bool } }
+          {
+            \cs_if_exist:NTF \SimpleBlockEnv
+              { \njit@taglistings@new } % LaTeX 2026-06 to 2026-09
+              { \njit@taglistings }     % LaTeX 2025-11
+          }
       }
   }
+% LaTeX's own listings support must be loaded first, so the test above sees it
+\DeclareHookRule{package/listings/after}{latex-lab-firstaid}{before}{njit/listings}
 % LaTeX 2026-06 and later: the LaTeX team's own code for its documentation
 % (tagpdfdocu-patches.sty), without the parts for line numbers and captions
 \cs_new_protected:Npn \njit@taglistings@new
