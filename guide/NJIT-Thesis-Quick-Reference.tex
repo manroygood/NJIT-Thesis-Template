@@ -1,0 +1,166 @@
+% !TEX TS-program = pdflatexmk
+% !TEX root = NJIT-Thesis-Quick-Reference.tex
+% The quick reference is a tagged, accessible PDF, like the guide.
+% This line needs LaTeX from November 2025 or later.
+\DocumentMetadata{lang=en-US, pdfstandard=ua-2, tagging=on}
+\documentclass[10pt,letterpaper]{article}
+% QUICK REFERENCE: a two-page summary of the guide, printed on both sides of
+% one sheet. It is not a thesis, so it does not use njit_thesis.cls.
+%
+% Build the guide first, then this file, in this folder:
+%   latexmk -pdf NJIT-Thesis-Guide.tex
+%   latexmk -pdf NJIT-Thesis-Quick-Reference.tex
+% The section, figure, and table numbers printed here are read from the
+% guide's NJIT-Thesis-Guide.aux (package xr), so they always match the guide.
+%
+% The lists are not typed here. They live in the shared files
+% list-start-here.tex, list-hands-off.tex, list-submit.tex, and
+% list-errors.tex, which the guide reads too. Edit a list there, and both
+% documents change. Only the short text between the lists belongs here.
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\ifdefined\pdfglyphtounicode
+  \IfFileExists{glyphtounicode-ntx.tex}{\input{glyphtounicode-ntx}}{}
+\fi
+\usepackage[margin=0.5in]{geometry}
+\usepackage{multicol}
+\setlength{\columnsep}{0.3in}
+\usepackage{xurl}
+
+% Numbers of the guide's sections, figures, and tables
+% (package xr). The prefix G- keeps the guide's internal labels apart from
+% this document's own.
+\usepackage{xr}
+\externaldocument[G-]{NJIT-Thesis-Guide}
+
+\usepackage[hidelinks,pdfdisplaydoctitle]{hyperref}
+\hypersetup{
+  pdftitle={NJIT Thesis Template: Quick Reference},
+  pdfauthor={Roy Goodman},
+  pdfsubject={A two-page summary of the guide to the NJIT thesis and dissertation template},
+}
+\usepackage[capitalise,noabbrev]{cleveref}
+% The same names as in ../packages.tex, so a number reads as in the guide.
+\crefname{subsection}{Subsection}{Subsections}
+\crefname{subappendix}{Section}{Sections}
+\crefname{subsubappendix}{Subsection}{Subsections}
+% The labels belong to the guide, so \cref{sec:setup} looks up the guide's
+% label G-sec:setup, and prints the number as plain text instead of a link
+% to a place that is not in this document.
+\ExplSyntaxOn
+\cs_new_protected:Npn \qr_guideref:Nn #1#2
+  {
+    \seq_set_from_clist:Nn \l_tmpa_seq {#2}
+    \seq_set_map:NNn \l_tmpb_seq \l_tmpa_seq { G-##1 }
+    \use:e { \exp_not:N #1 * { \seq_use:Nn \l_tmpb_seq { , } } }
+  }
+\AtBeginDocument
+  {
+    \NewCommandCopy \qrcref \cref
+    \NewCommandCopy \qrCref \Cref
+    \RenewDocumentCommand \cref { m } { \qr_guideref:Nn \qrcref {#1} }
+    \RenewDocumentCommand \Cref { m } { \qr_guideref:Nn \qrCref {#1} }
+  }
+\ExplSyntaxOff
+
+\newcommand{\guideurl}{https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf}
+
+% Compact layout: small headings, tight lists, no paragraph indent
+\setlength{\parindent}{0pt}
+\AtBeginDocument{\raggedright}
+\setlength{\parskip}{3pt plus 1pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}%
+  {6pt plus 2pt minus 1pt}{2pt}{\normalfont\large\bfseries}}
+\def\@listi{\leftmargin\leftmargini
+  \topsep 2pt plus 1pt \parsep 0pt \itemsep 1.5pt plus 1pt \partopsep 0pt}
+\let\@listI\@listi
+\@listi
+\makeatother
+\setlength{\leftmargini}{1.3em}
+\setcounter{secnumdepth}{0}
+\pagestyle{empty}
+
+% A list of boxes to tick
+\newenvironment{checklist}
+  {\begin{itemize}\renewcommand{\labelitemi}{$\square$}}
+  {\end{itemize}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries NJIT Thesis Template: Quick Reference}\par\smallskip
+A two-page summary of the guide to the template, \emph{NJIT-Thesis-Guide.pdf}, at\\
+\url{\guideurl}\par
+Numbers such as \cref{sec:compiling} refer to the guide, which explains each point in full.
+\end{center}
+
+\begin{multicols}{2}
+
+\section{The Two Parts of the Template}
+The main folder holds the \textbf{starter document}, \texttt{main.tex}, with two chapters, an appendix, a table, a figure, and a citation. Write your thesis there. The folder \texttt{guide/} holds the \textbf{guide}, a complete dissertation that explains every rule of the Graduate Studies Office (GSO) and every feature of the template. Copy any feature you need from the guide's files into yours.
+
+\section{Start Here}
+\begin{enumerate}
+\input{list-start-here}
+\end{enumerate}
+
+\section{The Files You Edit}
+\begin{itemize}
+\item \texttt{biography.tex}: title, name, degrees, department, and graduation date (\verb+\graduationdate+, not the defense date).
+\item \texttt{approval.tex}: advisor, co-advisor, and committee, with titles as in the current Graduate Catalog.
+\item \texttt{abstract.tex} and \texttt{acknowledgment.tex}.
+\item \texttt{chapter1.tex}, \texttt{chapter2.tex}, \ldots: one file per chapter, each listed with \verb+\input+ in \texttt{main.tex}.
+\item \texttt{references.bib}: your sources. Give your own papers \verb+keywords = {me}+ to list them in the Biographical Sketch.
+\item \texttt{packages.tex}: the citation style, set with \texttt{style=} on the \texttt{biblatex} line (\cref{sec:citestyles}), and your own packages, loaded before \texttt{hyperref}.
+\item \texttt{macros.tex}: your notation and theorem environments.
+\item \texttt{Graphics/}: the images for your figures.
+\end{itemize}
+For a master's thesis, add the option \texttt{thesis} to the \verb+\documentclass+ line of \texttt{main.tex}. For a dedication, a List of Symbols, a Glossary of Terms, or several appendices, copy the files from \texttt{guide/} (\cref{sec:setup}). Start every new \texttt{.tex} file with the line \verb+% !TEX root = main.tex+.
+
+\section{Compiling}
+On your computer, run \verb+latexmk -pdf main.tex+, or open any file of the thesis in TeXShop and typeset. On Overleaf, upload the template as a ZIP file and set the compiler to pdf\LaTeX\ and the main document to \texttt{main.tex}; if citations show as ``??'', choose Biber for the bibliography (\cref{sec:compiling}).
+
+\section{Let the Template Do the Formatting}
+The class file applies the GSO's rules for margins, spacing, headings, captions, the front matter, and the bibliography. Anything formatted by hand works against it. Avoid these mistakes:
+\begin{itemize}
+\input{list-hands-off}
+\end{itemize}
+If the GSO says that something the template produced is formatted incorrectly, do not work around it. Email Prof.~Roy Goodman, \href{mailto:goodman@njit.edu}{\texttt{goodman@njit.edu}}, with the GSO's comment and the page of your PDF, so it is fixed in the template for everyone.
+
+\end{multicols}
+
+\clearpage
+
+\begin{multicols}{2}
+
+\section{Before You Submit}
+Most documents the GSO returns have one of a handful of problems. Before you send yours, check that:
+\begin{checklist}
+\input{list-submit}
+\end{checklist}
+
+\section{When Compiling Fails}
+\LaTeX\ stops at an error that begins with an exclamation mark, followed by the line where it noticed the problem, such as \texttt{l.42}. Read the first error only; later ones often follow from it. At a \texttt{?} prompt, type \texttt{X} and press Enter, fix the line, and compile again. The most common errors are:
+\begin{itemize}
+\input{list-errors}
+\end{itemize}
+If the errors make no sense, delete the auxiliary files (\texttt{main.aux}, \texttt{main.bbl}, and the like) and compile again (\cref{sec:errors}).
+
+\section{The Parts, in the Required Order}
+Abstract, title page, copyright page (a blank page in a master's thesis), approval page, Biographical Sketch, dedication (optional), acknowledgments, Table of Contents, List of Tables, List of Figures, and the optional List of Algorithms, List of Symbols, and Glossary of Terms; then the chapters, the References, and the appendices. The template prints them in this order (\cref{ch:requirements}).
+
+\section{Getting Help}
+\begin{itemize}
+\item The guide, the template, and its newest release:\newline
+  \href{https://github.com/manroygood/NJIT-Thesis-Template}{\nolinkurl{github.com/manroygood/NJIT-Thesis-Template}}
+\item \url{https://www.learnlatex.org}: short lessons on \LaTeX
+\item \url{https://tex.stackexchange.com}: answers to specific questions
+\item A mistake in the template, or a GSO rule that has changed: email Prof.~Goodman at \href{mailto:goodman@njit.edu}{\texttt{goodman@njit.edu}}, or make a pull request on GitHub.
+\end{itemize}
+
+\end{multicols}
+
+\end{document}

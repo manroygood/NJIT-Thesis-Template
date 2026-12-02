@@ -31,6 +31,10 @@ NJIT-Thesis-Template/
 |-- Graphics/                Images for figures: PlotGood.pdf
 `-- guide/                   This guide
     |-- NJIT-Thesis-Guide.tex  Its master file
+    |-- NJIT-Thesis-Quick-Reference.tex  Two-page summary
+    |-- list-start-here.tex, list-hands-off.tex,
+    |   list-errors.tex, list-submit.tex
+    |                        Lists shared with the summary
     |-- references.bib       Sample bibliography database
     |-- abstract.tex, approval.tex, biography.tex,
     |   dedication.tex, acknowledgment.tex
@@ -103,6 +107,10 @@ Here is what each file contains and how to edit it. The files of the starter doc
   \item \texttt{appendixA.tex} to \texttt{appendixD.tex}: The guide's four appendices, each starting with \verb+\chapter+: how appendices work, guides to the citation styles, the packages the template loads, and this list of files.
 
   \item \texttt{appendix.tex}: A single appendix, which starts with \verb+\oneappendix+ instead of \verb+\chapter+. The starter uses it; in this guide it is the alternative to \texttt{appendixA.tex}, switched in \texttt{guide/NJIT-Thesis-Guide.tex}. Sample text shared with \texttt{appendixA.tex} lives in \texttt{appendix-rules.tex} and \texttt{appendix-demo.tex}, pulled in with \verb+\input+.
+
+  \item \texttt{NJIT-Thesis-Quick-Reference.tex}: The two-page quick reference, a summary of this guide to print and keep at hand. It is not a thesis, so it uses the standard \texttt{article} class. Compile this guide first: the quick reference reads the guide's section numbers from \texttt{NJIT-Thesis-Guide.aux} with the \texttt{xr} package, so the numbers it prints always match. Its PDF is attached to each release with the guide's.
+
+  \item \texttt{list-start-here.tex}, \texttt{list-hands-off.tex}, \texttt{list-errors.tex}, and \texttt{list-submit.tex}: The items of four lists, those of \cref{sec:starthere,sec:handsoff,sec:errors,sec:checklist}. This guide and the quick reference both read them with \verb+\input+, so a change to a list appears in both.
 
   \item \texttt{supplementary.tex}: The list of supplementary files uploaded to ProQuest with the dissertation, which the GSO asks for as the last appendix (\cref{app:supplementary} here). It lists the files in a \texttt{supplementaryfiles} table. Only in \texttt{guide/}; copy it to the main folder, with the \verb+\input+ line from \texttt{guide/main.tex}, if you upload supplementary files.
 

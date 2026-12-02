@@ -22,12 +22,10 @@ This template is maintained by Prof.~Roy Goodman and keeps evolving as students 
 
 The template comes in two parts. Its main folder holds a short starter document, with two chapters, one appendix, a table, a figure, and a citation, ready for your own text. This guide, a complete dissertation that explains the template, is in the folder \texttt{guide/}; it uses the class file and settings of the main folder, so it looks exactly like your dissertation will. The guide includes many of the features available in \LaTeX, while the starter contains only a minimal set. Write your dissertation in the main folder, and copy any feature you need from the guide's files into yours. You never need to delete anything from the guide. If you are new to \LaTeX\ or to writing a dissertation, do these five things first. The rest of this document explains each step in more detail.
 \begin{enumerate}
-\item Compile the starter document, \texttt{main.tex} in the main folder, without changing anything, on Overleaf, in TeXShop, or with \verb+latexmk -pdf main.tex+ (\cref{sec:compiling}). If you get a short PDF with two chapters, a list of references, and an appendix, your installation works.
-\item In \texttt{biography.tex}, enter your title, name, degrees, and graduation date. In \texttt{approval.tex}, enter your advisor and committee.
-\item Replace the placeholder text of the abstract and the acknowledgments, in the files named after them.
-\item Replace the text of \texttt{chapter1.tex}, \texttt{chapter2.tex}, and \texttt{appendix.tex} with your own, and add more chapters as you need them (\cref{sec:setup}).
-\item Compile again after every few changes. When an error appears, you then know it comes from the lines you just typed (\cref{sec:errors}).
+\input{list-start-here}
 \end{enumerate}
+A two-page quick reference, \texttt{NJIT-Thesis-Quick-Reference.pdf}, summarizes this guide: these steps, the files you edit, the formatting habits to avoid (\cref{sec:handsoff}), the common errors (\cref{sec:errors}), and the checks to make before you submit (\cref{sec:checklist}). Print it and keep it beside you while you write. It is attached to each release with this guide, at \url{https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Quick-Reference.pdf}, and its source is \texttt{guide/NJIT-Thesis-Quick-Reference.tex}.
+
 Words that may be new to you, such as \emph{float}, \emph{package}, and \emph{preamble}, are explained in the Glossary of Terms before this chapter.
 
 \section{Setting up Your Files}
@@ -95,14 +93,7 @@ This comment tells TeXShop on a Mac, and several other editors, to compile \text
 \label{sec:handsoff}
 The class file applies the GSO's formatting rules for you: margins, line spacing, indentation, headings, captions, the front matter, and the bibliography. Anything you format by hand works against it. A manual fix may look right on the page where you make it, but it is often wrong by the GSO's rules, it breaks when the text around it changes, and the GSO's reviewer will ask you to undo it. Avoid these common mistakes:
 \begin{itemize}
-\item \textbf{Typing the bibliography by hand}: Never type references as text, as a list, or with \verb+\bibitem+, and never edit the \texttt{.bbl} file. Put each source in \texttt{references.bib}, cite it with \verb+\cite+, and let \texttt{biblatex} print the list in the style you chose (\cref{sec:bibliography,sec:refmanagers}). If an entry prints wrong, correct its fields in \texttt{references.bib}.
-\item \textbf{Adding your own spacing or indentation}: Do not type \verb+\noindent+, \verb+\indent+, \verb+\vspace+, \verb+\bigskip+, \verb+\\+ at the end of a line, or \verb+\newpage+ to move a figure. The class indents paragraphs, keeps the first paragraph after a heading flush left, and sets the space around headings, lists, and floats as the GSO requires (\cref{sec:typing}).
-\item \textbf{Making headings by hand}: Use \verb+\chapter+, \verb+\section+, and the commands below them (\cref{sec:headings}), never bold or capitalized text, and never the starred forms such as \verb+\section*+, which the class prints in red.
-\item \textbf{Shrinking or stretching to fit}: Do not change the font size, the line spacing, the margins, or \verb+\textwidth+ to make a table fit or to change the page count. \Cref{sec:tables} explains how to set a wide or long table.
-\item \textbf{Changing the class}: Do not edit \texttt{njit\_thesis.cls}, and do not load packages that change the page layout or the headings, such as \texttt{geometry}, \texttt{titlesec}, \texttt{fancyhdr}, or \texttt{tocloft}; they conflict with the class.
-\item \textbf{Reusing an old preamble}: Do not paste in the preamble or the front-matter files of an older NJIT template or of another student's thesis. Start from the starter document and bring over only your own text.
-\item \textbf{Typing numbers}: Refer to chapters, sections, equations, figures, tables, and pages with \verb+\label+ and \verb+\cref+, never by typing their numbers (\cref{sec:crossrefs}).
-\item \textbf{Ignoring warnings}: \LaTeX\ produces a PDF even when references show as ``??'' or lines run into the margin. Read the warnings in the log before you submit (\cref{sec:errors}). On Overleaf, the button just right of \emph{Recompile} opens the logs (\cref{fig:overleaflogs}). Its badge shows how many errors and warnings the last compilation produced, and it is red when there is at least one error. Click the button to see each message, and click a message to jump to the line that caused it. When you compile on your own computer, the messages are in the editor's log or console window and in the file \texttt{main.log}.
+\input{list-hands-off}
 \end{itemize}
 
 \begin{figure}
@@ -122,11 +113,6 @@ l.42 The value of \alpah
 \end{verbatim}
 Read the first error only; later errors are often caused by the first one. The number after \texttt{l.} is the line in the file being read, and the error is usually on that line or just before it. If the compiler stops with a \texttt{?} prompt, type \texttt{X} and press Enter to quit, fix the line, and compile again. The most common errors are:
 \begin{itemize}
-\item \textbf{Undefined control sequence}: A command is misspelled, as in \verb+\alpah+ above, or comes from a package that is not loaded.
-\item \textbf{Missing \$ inserted}: A math command such as \verb+^+, \verb+_+, or \verb+\alpha+ is used outside math mode, or a \verb+$+ is missing.
-\item \textbf{Missing \} inserted, or Runaway argument}: A brace \verb+{+ is not closed. Check the lines just before the one reported.
-\item \textbf{File not found}: A package or image is missing, or its name is misspelled. For packages, see \cref{sec:missingpackages}; for images, check the name and the \texttt{Graphics/} folder.
-\item \textbf{A figure framed in red, with a red caption}: The image is a progressive JPEG, and the log names the file. A progressive JPEG cannot go into the tagged PDF that accessibility requires (\cref{sec:accessibility}); with tagging on, a red box marked ``PROGRESSIVE JPEG'' takes the image's place. Open the image in any image editor (Preview on a Mac, Paint on Windows) and save it again as a standard JPEG, or as a PNG.
-\item \textbf{Citation or reference undefined (a warning, shown as ``??'')}: Compile again; if it persists, the key in \verb+\cite+ or \verb+\ref+ does not match any \verb+\label+ or \texttt{.bib} entry.
+\input{list-errors}
 \end{itemize}
 If the PDF does not change or the errors make no sense, delete the auxiliary files (\cref{app:filetree} lists them) and compile again. If you are stuck, search for the exact error message; TeX Stack Exchange (\url{https://tex.stackexchange.com}) has answers to almost all of them.

@@ -1,0 +1,11 @@
+% !TEX root = NJIT-Thesis-Guide.tex
+% SHARED LIST: the items of the list in the guide's section "Start Here"
+% (chapter1.tex). The two-page quick reference, NJIT-Thesis-Quick-Reference.tex,
+% reads this file too, so a change here appears in both documents.
+% Keep only \item lines here; each document supplies its own list
+% environment. A \cref points to the guide in both documents.
+\item Compile the starter document, \texttt{main.tex} in the main folder, without changing anything, on Overleaf, in TeXShop, or with \verb+latexmk -pdf main.tex+ (\cref{sec:compiling}). If you get a short PDF with two chapters, a list of references, and an appendix, your installation works.
+\item In \texttt{biography.tex}, enter your title, name, degrees, and graduation date. In \texttt{approval.tex}, enter your advisor and committee.
+\item Replace the placeholder text of the abstract and the acknowledgments, in the files named after them.
+\item Replace the text of \texttt{chapter1.tex}, \texttt{chapter2.tex}, and \texttt{appendix.tex} with your own, and add more chapters as you need them (\cref{sec:setup}).
+\item Compile again after every few changes. When an error appears, you then know it comes from the lines you just typed (\cref{sec:errors}).

@@ -1,6 +1,8 @@
 # NJIT Thesis and Dissertation Template
 
 > **Read the guide first: [NJIT-Thesis-Guide.pdf](https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Guide.pdf).** It explains every GSO rule and every feature of the template.
+>
+> **Print the two-page summary: [NJIT-Thesis-Quick-Reference.pdf](https://github.com/manroygood/NJIT-Thesis-Template/releases/latest/download/NJIT-Thesis-Quick-Reference.pdf).** It lists the first steps, the formatting habits to avoid, the common errors, and the checks to make before you submit.
 
 A LaTeX template and user's guide for doctoral dissertations and master's theses at the New Jersey Institute of Technology (NJIT). It follows the formatting requirements of the NJIT Graduate Studies Office (GSO) as of October 2026: the GSO's 2025 Front Matter guide and the GSO's feedback on earlier versions of this template. The GSO's current guidelines and its reviewers have the final word; if they differ from the template, follow the GSO and please tell the maintainer (see [Contributing](#contributing)).
 
@@ -111,6 +113,9 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 ├── Graphics/               # Images for your figures
 └── guide/                  # The guide: a full dissertation that explains the template
     ├── NJIT-Thesis-Guide.tex  # Its master file; compiles to NJIT-Thesis-Guide.pdf
+    ├── NJIT-Thesis-Quick-Reference.tex # Two-page summary of the guide; compile after the guide
+    ├── list-start-here.tex, list-hands-off.tex, list-errors.tex, list-submit.tex
+    │                       # Lists shared by the guide and the quick reference
     ├── references.bib      # Sample bibliography, one entry of each common type
     ├── abstract.tex, approval.tex, biography.tex, dedication.tex, acknowledgment.tex
     ├── listofsymbols.tex   # List of Symbols
@@ -137,7 +142,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 
 ## Template Version
 
-The date in the `\ProvidesClass` line near the top of `njit_thesis.cls` is the template's version. The class writes it into each PDF's document properties, so anyone can see which version of the template a thesis was made with, without knowing LaTeX: in Adobe Acrobat Reader choose **File > Properties** and look at **Application**; in macOS Preview choose **Tools > Show Inspector** and look at **Content creator**; on the command line, run `pdfinfo main.pdf` and look at **Creator**. It reads, for example, "LaTeX with the NJIT thesis template, version 2026/11/11". Maintainers: change the date in `\def\njit@version` whenever you release a new version.
+The date in the `\ProvidesClass` line near the top of `njit_thesis.cls` is the template's version. The class writes it into each PDF's document properties, so anyone can see which version of the template a thesis was made with, without knowing LaTeX: in Adobe Acrobat Reader choose **File > Properties** and look at **Application**; in macOS Preview choose **Tools > Show Inspector** and look at **Content creator**; on the command line, run `pdfinfo main.pdf` and look at **Creator**. It reads, for example, "LaTeX with the NJIT thesis template, version 2026/11/11". Maintainers: change the date in `\def\njit@version` whenever you release a new version. Attach both `guide/NJIT-Thesis-Guide.pdf` and `guide/NJIT-Thesis-Quick-Reference.pdf` to each release; build the guide first, because the quick reference reads its section numbers.
 
 ---
 
