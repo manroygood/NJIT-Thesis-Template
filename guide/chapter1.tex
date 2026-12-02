@@ -110,6 +110,8 @@ A PDF is not proof that your document is correct. Overleaf, like most editors, k
 
 On Overleaf, the button just right of \emph{Recompile} opens the logs (\cref{fig:overleaflogs}). Its badge shows how many errors and warnings the last compilation produced, and it is red when there is at least one error. Click the button to see each message, and click a message to jump to the line that caused it. When you compile on your own computer, the messages are in the editor's log or console window and in the file \texttt{main.log}. To make Overleaf stop at the first error instead of showing a PDF, open the menu of the arrow beside \emph{Recompile} and, under error handling, choose \emph{Stop on first error}.
 
+The class also marks each line that runs into the right margin, the ``Overfull \textbackslash hbox'' warning of the log, with a black bar beside it in the PDF, so you can see it without reading the log. Fix the line, and its bar disappears. The class option \texttt{final}, as in \verb+\documentclass[12pt,final]{njit_thesis}+, removes every bar, but it does not fix the lines, and the GSO returns pages with text in the margin.
+
 When \LaTeX\ meets something it cannot handle, it stops and prints an error that begins with an exclamation mark, followed by the line where it noticed the problem:
 \begin{verbatim}
 ! Undefined control sequence.

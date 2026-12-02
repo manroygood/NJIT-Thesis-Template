@@ -41,6 +41,7 @@ For a master's thesis, use `\documentclass[12pt,thesis]{njit_thesis}` in `main.t
    - Table of Contents starting at Chapter 1, with dot leaders and "(Continued)" headers on later pages.
    - References right after the last chapter, before all of the appendices, and an optional last appendix that lists supplementary files uploaded to ProQuest (`supplementary.tex`).
    - Five numbered heading levels, with one blank line above each level 2 heading and none above levels 3 to 5; untitled headings stop the build, and unnumbered ones are flagged.
+   - Lines that run into the margin ("Overfull \hbox" in the log) are marked with a black bar in the PDF, so they cannot be missed; the class option `final` removes the bars.
    - Captions with a bold label and no colon, table titles above and figure captions below, numbered by chapter. `\floatsource{...}` puts the source of a borrowed figure, table, or algorithm on a single-spaced 10 pt line below it, where it stays out of the lists. Floats are placed with `[htbp]` by default, and `\tablecontinued` gives a table that runs over several pages a bold "Table X.x (Continued)" title on each later page.
 
 2. **Information entered once.** The title, name, degree, and date are set in `biography.tex` and printed on the abstract, title, copyright, approval, and biography pages, so the pages cannot disagree. The title and author are also written into the PDF's document properties.

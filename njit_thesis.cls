@@ -48,6 +48,13 @@
 \newif\ifnjit@thesis
 \DeclareOption{thesis}{\njit@thesistrue}
 \DeclareOption{dissertation}{\njit@thesisfalse}
+% Overfull lines: every line that runs into the right margin ("Overfull
+% \hbox" in the log) gets a black bar beside it in the PDF, so a student sees
+% it without reading the log; the GSO returns pages with text in the margin.
+% Fixing the line removes the bar. The option "final" removes all bars (it is
+% also report's option of that name), but it does not fix the lines.
+\newif\ifnjit@final
+\DeclareOption{final}{\njit@finaltrue\PassOptionsToClass{final}{report}}
 
 % Pass any other options to the underlying report class
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{report}}
@@ -55,6 +62,9 @@
 
 % Base report class with 12pt default
 \LoadClass[12pt]{report}
+
+% Mark overfull lines with a black bar in the margin (see "final" above)
+\ifnjit@final\else\setlength{\overfullrule}{5pt}\fi
 
 % Number headings down to level 5 (X.x.x.x.x); the TOC lists chapters,
 % sections (X.x) and subsections (X.x.x) only (GSO heading levels)
