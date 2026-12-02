@@ -4,6 +4,7 @@
 % reads this file too, so a change here appears in both documents.
 % Keep only \item lines here; each document supplies its own list
 % environment. A \cref points to the guide in both documents.
+\item The log has no errors and no warnings, including ``Overfull \textbackslash hbox'', which means text runs into the margin. A PDF on the screen does not mean there are none (\cref{sec:errors}).
 \item You have run a spell-checker over the whole document, including the text in figures and tables.
 \item The title is identical on the abstract, title, and approval pages (automatic if you set it only with \verb+\title+).
 \item The Table of Contents and the Lists of Tables and Figures match the headings and captions in the text exactly.
@@ -16,7 +17,6 @@
 \item Every advisor and committee title has been checked against the current Graduate Catalog.
 \item The committee has at least five members for a dissertation, or three for a thesis, including the advisor, with any external members listed last.
 \item No cross-reference or citation shows as ``??''. Search the PDF for ``??'' to be sure.
-\item The log file (\texttt{main.log}) has no overfull-box warnings that push text into the margin.
-\item Every font in the PDF is embedded, including the fonts inside your figures. Open the PDF in Adobe Acrobat Reader, choose \emph{File}, then \emph{Properties}, then \emph{Fonts}, and check that each font is marked ``Embedded'' or ``Embedded Subset''. On the command line, \verb+pdffonts main.pdf+ (from the Poppler utilities) lists every font, with \texttt{yes} in the \texttt{emb} column for each embedded one. pdf\LaTeX\ embeds the fonts of the text itself, so a font that is not embedded almost always comes from a figure; export that figure again as described in \cref{sec:exportplots}.
-\item The links work. Click a few entries in the Table of Contents, a few citations, and a few cross-references, and check that each one goes to the right place.
+\item Every font in the PDF is embedded, including the fonts inside your figures (\cref{sec:exportplots}).
+\item The links work: a few entries in the Table of Contents, citations, and cross-references each go to the right place.
 \item The PDF passes the accessibility check of \cref{sec:accessibility}.

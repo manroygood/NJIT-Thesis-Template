@@ -142,8 +142,10 @@ Most documents the GSO returns have one of a handful of problems. Before you sen
 \input{list-submit}
 \end{checklist}
 
-\section{When Compiling Fails}
-\LaTeX\ stops at an error that begins with an exclamation mark, followed by the line where it noticed the problem, such as \texttt{l.42}. Read the first error only; later ones often follow from it. At a \texttt{?} prompt, type \texttt{X} and press Enter, fix the line, and compile again. The most common errors are:
+\section{Errors and Warnings}
+\textbf{A PDF is not proof that your thesis is correct.} Overleaf shows a PDF even after errors, and text near an error may be missing or wrong. The starter compiles with no errors and no warnings, so every message in your log comes from your own text. On Overleaf, open the logs with the button beside \emph{Recompile}, and in the menu of the arrow beside \emph{Recompile}, choose \emph{Stop on first error}.
+
+An error begins with an exclamation mark, followed by the line where \LaTeX\ noticed it, such as \texttt{l.42}. Fix the first error first; later ones often follow from it. The most common messages are:
 \begin{itemize}
 \input{list-errors}
 \end{itemize}

@@ -1,5 +1,5 @@
 % !TEX root = NJIT-Thesis-Guide.tex
-% SHARED LIST: the items of the list in the guide's section "When Compiling Fails"
+% SHARED LIST: the items of the list in the guide's section "Errors and Warnings"
 % (chapter1.tex). The two-page quick reference, NJIT-Thesis-Quick-Reference.tex,
 % reads this file too, so a change here appears in both documents.
 % Keep only \item lines here; each document supplies its own list
@@ -9,4 +9,6 @@
 \item \textbf{Missing \} inserted, or Runaway argument}: A brace \verb+{+ is not closed. Check the lines just before the one reported.
 \item \textbf{File not found}: A package or image is missing, or its name is misspelled. For packages, see \cref{sec:missingpackages}; for images, check the name and the \texttt{Graphics/} folder.
 \item \textbf{A figure framed in red, with a red caption}: The image is a progressive JPEG, and the log names the file. A progressive JPEG cannot go into the tagged PDF that accessibility requires (\cref{sec:accessibility}); with tagging on, a red box marked ``PROGRESSIVE JPEG'' takes the image's place. Open the image in any image editor (Preview on a Mac, Paint on Windows) and save it again as a standard JPEG, or as a PNG.
+\item \textbf{Overfull \textbackslash hbox (a warning)}: A line runs past the right margin by the amount shown, usually because of a long word, a web address, or a wide equation or table. Reword the sentence, type web addresses with \verb+\url+ so they can break, or split the equation. The GSO returns documents with text in the margin.
+\item \textbf{Underfull \textbackslash hbox (a warning)}: A line has too much space between words. Look at it in the PDF; a \verb+\\+ at the end of a line is a common cause.
 \item \textbf{Citation or reference undefined (a warning, shown as ``??'')}: Compile again; if it persists, the key in \verb+\cite+ or \verb+\ref+ does not match any \verb+\label+ or \texttt{.bib} entry.

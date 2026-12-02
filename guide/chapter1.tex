@@ -104,14 +104,18 @@ The class file applies the GSO's formatting rules for you: margins, line spacing
 \end{figure}
 If something still looks wrong, or the GSO tells you that something the template produced is not formatted correctly, do not work around it in your own files. Email the maintainer, Prof.~Goodman, at \href{mailto:goodman@njit.edu}{\texttt{goodman@njit.edu}}, with the GSO's comment and the page of your PDF that shows the problem. A problem in the template affects every student who uses it, so it is fixed once, in the template, and you receive the corrected files.
 
-\section{When Compiling Fails}
+\section{Errors and Warnings}
 \label{sec:errors}
+A PDF is not proof that your document is correct. Overleaf, like most editors, keeps going after an error and shows a PDF anyway, and \LaTeX\ produces a PDF even when it has warnings. Text near an error may be missing or wrong in that PDF, and the warnings point to problems the GSO will find, such as references that print as ``??'' and lines that run into the margin. The starter document compiles with no errors and no warnings, so every message in your log comes from something you typed. Fix each error as soon as it appears, and before you submit, make sure the log has no errors and no warnings (\cref{sec:checklist}).
+
+On Overleaf, the button just right of \emph{Recompile} opens the logs (\cref{fig:overleaflogs}). Its badge shows how many errors and warnings the last compilation produced, and it is red when there is at least one error. Click the button to see each message, and click a message to jump to the line that caused it. When you compile on your own computer, the messages are in the editor's log or console window and in the file \texttt{main.log}. To make Overleaf stop at the first error instead of showing a PDF, open the menu of the arrow beside \emph{Recompile} and, under error handling, choose \emph{Stop on first error}.
+
 When \LaTeX\ meets something it cannot handle, it stops and prints an error that begins with an exclamation mark, followed by the line where it noticed the problem:
 \begin{verbatim}
 ! Undefined control sequence.
 l.42 The value of \alpah
 \end{verbatim}
-Read the first error only; later errors are often caused by the first one. The number after \texttt{l.} is the line in the file being read, and the error is usually on that line or just before it. If the compiler stops with a \texttt{?} prompt, type \texttt{X} and press Enter to quit, fix the line, and compile again. The most common errors are:
+Read the first error only; later errors are often caused by the first one. The number after \texttt{l.} is the line in the file being read, and the error is usually on that line or just before it. If the compiler stops with a \texttt{?} prompt, type \texttt{X} and press Enter to quit, fix the line, and compile again. The most common errors and warnings are:
 \begin{itemize}
 \input{list-errors}
 \end{itemize}
