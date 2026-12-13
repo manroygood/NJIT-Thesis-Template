@@ -1,0 +1,51 @@
+# Builds the guide and the two-page quick reference with the current
+# TeX Live.
+#  - Every push to main (or a manual run from the Actions tab): the PDFs
+#    are saved as the workflow run's artifact "NJIT-Thesis-PDFs".
+#  - Publishing a GitHub release: the PDFs are also attached to the
+#    release, which is where the readme's
+#    releases/latest/download/NJIT-Thesis-Guide.pdf link points.
+name: Build PDFs
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the guide
+        working-directory: guide
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error NJIT-Thesis-Guide.tex
+
+      # The quick reference reads the guide's section numbers (xr), so it
+      # is built second.
+      - name: Build the quick reference
+        working-directory: guide
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error NJIT-Thesis-Quick-Reference.tex
+
+      - name: Save the PDFs as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NJIT-Thesis-PDFs
+          path: |
+            guide/NJIT-Thesis-Guide.pdf
+            guide/NJIT-Thesis-Quick-Reference.pdf
+
+      - name: Attach the PDFs to the release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            guide/NJIT-Thesis-Guide.pdf
+            guide/NJIT-Thesis-Quick-Reference.pdf
