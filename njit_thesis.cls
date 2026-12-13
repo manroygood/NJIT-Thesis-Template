@@ -30,6 +30,7 @@
 %   10. Main body and appendices
 %   11. Footnotes and utility macros
 %   12. Compatibility with older versions of this class
+%   13. Problem report
 %
 % Internal macros start with \njit@ so they cannot clash with packages.
 
@@ -940,6 +941,7 @@
 % Initialize all standard front matter in NJIT prescribed order
 \newcommand{\initthesis}{%
   \njit@pdfinfo
+  \njit@problemreport % see section 13; only when there are problems
   \makeabstract
   \maketitle
   \makecopyright
@@ -1588,5 +1590,822 @@
 }{%
   \if@restonecol\onecolumn\else\clearpage\fi
 }
+
+% =============================================================
+% 13. Problem report
+% =============================================================
+% Students often compile, see a PDF, and never read the log. So the class
+% collects the problems of each run and prints them on a PROBLEM REPORT
+% page in front of the abstract on the next run. With no problems there is
+% no page. The class option "final" leaves the page out (and the black
+% bars of section 1); the problems are still listed in the log.
+%
+% What goes on the report:
+%  * every LaTeX, package, and class error and warning (the class wraps
+%    \GenericError and \GenericWarning, which all of them go through);
+%  * the class's own checks below: LaTeX commands redefined in the
+%    preamble, a citation style that is not in the packages.tex table, a
+%    quotation opened with " and never closed;
+%  * a scan of the student's own .tex files, at the end of the run, for
+%    habits the guide asks students to avoid (\noindent, \vspace,
+%    eqnarray, $$, \bf, \def, citations and cross-references typed by
+%    hand, ...). A line that ends with the comment %NOCHECK is skipped.
+% What cannot go on it: TeX's own low-level errors ("Undefined control
+% sequence", "Missing $ inserted", ...), which bypass LaTeX's error
+% commands, and overfull lines (they get black bars; see section 1).
+%
+% Each problem is one line "type|page|file|line|message" in the file
+% \jobname.problems: type E (error), W (warning), or S (source scan). The
+% file is read at the start of the next run, so the report shows the
+% previous run; latexmk and Overleaf run LaTeX several times, so it is up
+% to date when they finish.
+
+\newif\ifnjit@probskip
+\newif\ifnjit@indoc % page numbers mean something only after \begin{document}
+\AddToHook{begindocument/end}{\global\njit@indoctrue}
+\newwrite\njit@prob@out
+\def\njit@prob@file{\jobname.problems}
+
+% Record one problem: #1 = E or W, #2 = the message. The message is
+% expanded the way \GenericWarning expands it for the log.
+\def\njit@prob@record#1#2{%
+  \ifnjit@probskip\else
+    \begingroup
+      \def\MessageBreak{ }%
+      \set@display@protect
+      \edef\njit@prob@line{#1|\ifnjit@indoc\thepage\fi|%
+        \ifdefined\CurrentFile\CurrentFile\fi|\the\inputlineno|#2\on@line\@empty\@empty}%
+      \njit@prob@write
+    \endgroup
+  \fi}
+
+\ExplSyntaxOn
+% ---- Reading the previous run's problems -------------------------------
+\ior_new:N \g__njit_prob_ior
+\seq_new:N \g__njit_prob_keys_seq     % one key per distinct problem, in order
+\prop_new:N \g__njit_prob_where_prop  % key -> places, separated by ";"
+\prop_new:N \g__njit_prob_count_prop  % key -> number of times
+\seq_new:N \l__njit_prob_parts_seq
+\tl_new:N \l__njit_prob_type_tl
+\tl_new:N \l__njit_prob_key_tl
+\tl_new:N \l__njit_prob_place_tl
+\tl_new:N \l__njit_prob_msg_tl
+\tl_new:N \l__njit_prob_tmp_tl
+
+% Messages that only ask for another run are not problems
+\regex_const:Nn \c__njit_prob_skip_regex
+  { (?i) rerun | there\ were | may\ have\ changed | please\ \(?re\)?run
+         | empty\ bibliography
+         % LaTeX's tagging code and biblatex warn about their own internals,
+         % which a student cannot change
+         | has\ no\ related\ structure | structure\ with\ number
+         | patching\ footnotes\ failed }
+% The line number is part of the place, not of the message
+\regex_const:Nn \c__njit_prob_online_regex { \s*on\ input\ line\ \d+\.? }
+\regex_const:Nn \c__njit_prob_line_regex
+  { \A([EWS])\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\Z }
+
+% Messages that only ask for another run, or that change from run to run
+% while LaTeX settles, are not written: the file must stop changing when
+% the document does, or latexmk keeps compiling.
+\str_new:N \l__njit_prob_line_str
+\cs_new_protected:cpn { njit@prob@write }
+  {
+    \str_set:NV \l__njit_prob_line_str \njit@prob@line
+    \tl_replace_all:Nxn \l__njit_prob_line_str { \iow_newline: } { ~ }
+    \regex_match:NVF \c__njit_prob_skip_regex \l__njit_prob_line_str
+      { \iow_now:NV \njit@prob@out \l__njit_prob_line_str }
+  }
+\cs_generate_variant:Nn \iow_now:Nn { NV }
+\str_new:N \l__njit_prob_raw_str
+\prop_new:N \g__njit_lint_oldts_prop    % file -> time stamp of its last scan
+\cs_new_protected:Npn \__njit_prob_read_line:n #1
+  {
+    \str_set:Nn \l__njit_prob_raw_str {#1}
+    \str_if_in:nnT {#1} { | }
+      { \__njit_prob_parse:w #1 | | | | \q_stop }
+  }
+% type|page|file|line|message (the message may itself contain |)
+\cs_new_protected:Npn \__njit_prob_parse:w #1 | #2 | #3 | #4 | #5 \q_stop
+  {
+    \seq_clear:N \l__njit_prob_parts_seq
+    \seq_put_right:Nn \l__njit_prob_parts_seq { }
+    \seq_put_right:Nn \l__njit_prob_parts_seq {#1}
+    \seq_put_right:Nn \l__njit_prob_parts_seq {#2}
+    \seq_put_right:Nn \l__njit_prob_parts_seq {#3}
+    \seq_put_right:Nn \l__njit_prob_parts_seq {#4}
+    \tl_set:Nn \l__njit_prob_type_tl {#1}
+    % T lines remember when each file was scanned; S lines are kept so an
+    % unchanged file need not be scanned again (see the source scan)
+    \str_if_eq:nnT {#1} { T } { \prop_gput:Nnn \g__njit_lint_oldts_prop {#3} {#4} }
+    \str_if_eq:nnT {#1} { S }
+      {
+        \seq_if_exist:cF { g__njit_lint_old_ #3 _seq }
+          { \seq_new:c { g__njit_lint_old_ #3 _seq } }
+        \seq_gput_right:cV { g__njit_lint_old_ #3 _seq } \l__njit_prob_raw_str
+      }
+    \__njit_prob_trim:w #5 | | | | \q_stop
+  }
+\cs_generate_variant:Nn \seq_gput_right:Nn { cV }
+% Drop the "| | | |" added above to the message
+\cs_new_protected:Npn \__njit_prob_trim:w #1 | | | | #2 \q_stop
+  {
+    \tl_set:Nn \l__njit_prob_msg_tl {#1}
+    \str_if_in:NnT \l__njit_prob_msg_tl { on~input~line }
+      { \regex_replace_all:NnN \c__njit_prob_online_regex { } \l__njit_prob_msg_tl }
+    \bool_lazy_any:nT
+      {
+        { \str_if_eq_p:Vn \l__njit_prob_type_tl { E } }
+        { \str_if_eq_p:Vn \l__njit_prob_type_tl { W } }
+        { \str_if_eq_p:Vn \l__njit_prob_type_tl { S } }
+      }
+      { \__njit_prob_add: }
+  }
+\cs_new_protected:Npn \__njit_prob_add:
+  {
+    \tl_set:Nx \l__njit_prob_key_tl
+      { \l__njit_prob_type_tl | \l__njit_prob_msg_tl }
+    % The place: "chapter3.tex:40" for the source scan,
+    % "p. 12 (chapter3.tex, line 40)" otherwise
+    \tl_set:Nx \l__njit_prob_place_tl
+      {
+        \str_if_eq:VnTF \l__njit_prob_type_tl { S }
+          {
+            \seq_item:Nn \l__njit_prob_parts_seq { 4 } :
+            \seq_item:Nn \l__njit_prob_parts_seq { 5 }
+          }
+          {
+            \tl_if_blank:eTF { \seq_item:Nn \l__njit_prob_parts_seq { 3 } }
+              {
+                \bool_lazy_or:nnF
+                  { \tl_if_blank_p:e { \seq_item:Nn \l__njit_prob_parts_seq { 4 } } }
+                  { \int_compare_p:nNn { 0 \seq_item:Nn \l__njit_prob_parts_seq { 5 } } = { 0 } }
+                  {
+                    \seq_item:Nn \l__njit_prob_parts_seq { 4 } ,
+                    \c_space_tl line~ \seq_item:Nn \l__njit_prob_parts_seq { 5 }
+                  }
+              }
+              {
+                p.~\seq_item:Nn \l__njit_prob_parts_seq { 3 }
+                \bool_lazy_or:nnF
+                  { \tl_if_blank_p:e { \seq_item:Nn \l__njit_prob_parts_seq { 4 } } }
+                  { \int_compare_p:nNn { 0 \seq_item:Nn \l__njit_prob_parts_seq { 5 } } = { 0 } }
+                  {
+                    \c_space_tl ( \seq_item:Nn \l__njit_prob_parts_seq { 4 } ,
+                    \c_space_tl line~ \seq_item:Nn \l__njit_prob_parts_seq { 5 } )
+                  }
+              }
+          }
+      }
+    \prop_get:NVNTF \g__njit_prob_count_prop \l__njit_prob_key_tl \l__njit_prob_tmp_tl
+      {
+        \prop_gput:NVx \g__njit_prob_count_prop \l__njit_prob_key_tl
+          { \int_eval:n { \l__njit_prob_tmp_tl + 1 } }
+        \prop_get:NVN \g__njit_prob_where_prop \l__njit_prob_key_tl \l__njit_prob_tmp_tl
+        \prop_gput:NVx \g__njit_prob_where_prop \l__njit_prob_key_tl
+          { \exp_not:V \l__njit_prob_tmp_tl ; \exp_not:V \l__njit_prob_place_tl }
+      }
+      {
+        \seq_gput_right:NV \g__njit_prob_keys_seq \l__njit_prob_key_tl
+        \prop_gput:NVn \g__njit_prob_count_prop \l__njit_prob_key_tl { 1 }
+        \prop_gput:NVV \g__njit_prob_where_prop \l__njit_prob_key_tl \l__njit_prob_place_tl
+      }
+  }
+\cs_generate_variant:Nn \regex_match:NnF { NV }
+\cs_generate_variant:Nn \str_if_eq_p:nn { Vn }
+\cs_generate_variant:Nn \tl_if_blank:nTF { e }
+\cs_generate_variant:Nn \tl_if_blank_p:n { e }
+\cs_generate_variant:Nn \prop_gput:Nnn { NVx }
+
+\ior_open:NnT \g__njit_prob_ior { \njit@prob@file }
+  {
+    \ior_str_map_inline:Nn \g__njit_prob_ior { \__njit_prob_read_line:n {#1} }
+    \ior_close:N \g__njit_prob_ior
+  }
+\ExplSyntaxOff
+
+% Start this run's file (after reading the previous one)
+\immediate\openout\njit@prob@out=\njit@prob@file\relax
+
+% Every error and warning also goes to the problem file
+\expandafter\let\expandafter\njit@GenericWarning
+  \csname GenericWarning\space\endcsname
+\expandafter\def\csname GenericWarning\space\endcsname#1#2{%
+  \njit@prob@record{W}{#2}\njit@GenericWarning{#1}{#2}}
+\expandafter\let\expandafter\njit@GenericError
+  \csname GenericError\space\endcsname
+\expandafter\def\csname GenericError\space\endcsname#1#2#3#4{%
+  \njit@prob@record{E}{#2}\njit@GenericError{#1}{#2}{#3}{#4}}
+
+% Messages of LaTeX3 packages (siunitx, tagpdf, and LaTeX's own newer
+% code) do not go through \GenericWarning and \GenericError; the class
+% wraps the code of the warning and error message classes too.
+\ExplSyntaxOn
+\cs_new_protected:Npn \__njit_prob_lthree_record:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \legacy_if:nF { njit@probskip }
+      {
+        \group_begin:
+          \int_set:Nn \tex_newlinechar:D { -1 }
+          \int_set:Nn \l_iow_line_count_int { 100000 }
+          \tl_set:Nn \l__njit_prob_type_tl {#1}
+          \iow_wrap:nnnN
+            {
+              Package ~ \msg_module_name:n {#2} ~
+              \str_if_eq:nnTF {#1} { E } { Error } { Warning } : ~
+              \use:c { \c__msg_text_prefix_tl #2 / #3 } {#4} {#5} {#6} {#7}
+            }
+            { } { } \__njit_prob_lthree_write:n
+        \group_end:
+      }
+  }
+\tl_new:N \l__njit_prob_lthree_tl
+\cs_new_protected:Npn \__njit_prob_lthree_write:n #1
+  {
+    \cs_set_eq:NN \protect \exp_not:N
+    % One line per problem: the message's line breaks become spaces
+    \tl_set:Nn \l__njit_prob_lthree_tl {#1}
+    \tl_replace_all:Nxn \l__njit_prob_lthree_tl { \iow_newline: } { ~ }
+    \tl_set:Nx \njit@prob@line
+      {
+        \l__njit_prob_type_tl |
+        \legacy_if:nT { njit@indoc } { \thepage } |
+        \cs_if_exist:NT \CurrentFile { \CurrentFile } |
+        \int_use:N \tex_inputlineno:D |
+        \exp_not:V \l__njit_prob_lthree_tl
+      }
+    \njit@prob@write
+  }
+\bool_lazy_and:nnT
+  { \cs_if_exist_p:N \__msg_warning_code:nnnnnn }
+  { \cs_if_exist_p:N \c__msg_text_prefix_tl }
+  {
+    \cs_new_eq:NN \__njit_msg_warning_code:nnnnnn \__msg_warning_code:nnnnnn
+    \cs_gset_protected:Npn \__msg_warning_code:nnnnnn #1#2#3#4#5#6
+      {
+        \__njit_prob_lthree_record:nnnnnnn { W } {#1} {#2} {#3} {#4} {#5} {#6}
+        \__njit_msg_warning_code:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6}
+      }
+    \cs_new_eq:NN \__njit_msg_error_code:nnnnnn \__msg_error_code:nnnnnn
+    \cs_gset_protected:Npn \__msg_error_code:nnnnnn #1#2#3#4#5#6
+      {
+        \__njit_prob_lthree_record:nnnnnnn { E } {#1} {#2} {#3} {#4} {#5} {#6}
+        \__njit_msg_error_code:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6}
+      }
+  }
+\ExplSyntaxOff
+
+% ---- Checks of the preamble ---------------------------------------------
+% LaTeX commands that students' old macro files often overwrite with \def:
+% \i is the dotless i in \"{\i}, \b \c \d \H \k \r \t \u \v are accents,
+% \l \L \o \O \ss \ae \AE \oe \OE are letters. Font encodings
+% redefine them too, but always as encoding-dependent commands, whose
+% meaning contains "-cmd"; a student's macro does not. They are checked at
+% \begin{document}.
+\def\njit@textcmds{i,j,b,c,d,H,k,r,t,u,v,l,L,o,O,ss,ae,AE,oe,OE}
+\def\njit@savedcmds{}
+\def\njit@redefwarning#1{%
+  \ClassWarningNoLine{njit_thesis}{%
+    Your preamble redefines \expandafter\string\csname#1\endcsname,
+    which LaTeX\MessageBreak or a template package uses. Give your
+    macro another name, and define it with \string\newcommand,
+    which stops with an error instead of silently replacing a
+    command}}
+\ExplSyntaxOn
+\AddToHook { begindocument/before }
+  {
+    \clist_map_inline:Nn \njit@textcmds
+      {
+        \exp_args:Ne \str_if_in:nnF { \exp_args:Nc \token_to_meaning:N {#1} } { -cmd }
+          { \njit@redefwarning {#1} }
+      }
+  }
+\ExplSyntaxOff
+% Package commands, saved when the package is loaded
+\def\njit@savepkgcmds#1{%
+  \@for\njit@tmp:=#1\do{%
+    \expandafter\let\csname njit@saved@\njit@tmp\expandafter\endcsname
+      \csname\njit@tmp\endcsname}%
+  \edef\njit@savedcmds{\njit@savedcmds#1,}}
+\AddToHook{package/amsthm/after}{\njit@savepkgcmds{qed,qedsymbol}}
+\AddToHook{package/siunitx/after}{\njit@savepkgcmds{si,SI,num,qty,unit}}
+\AddToHook{package/biblatex/after}{\njit@savepkgcmds{cite,textcite,parencite}}
+\AddToHook{package/cleveref/after}{\njit@savepkgcmds{cref,Cref}}
+\AddToHook{begindocument/before}{%
+  \@for\njit@tmp:=\njit@savedcmds\do{%
+    \ifx\njit@tmp\@empty\else
+      \expandafter\ifx\csname njit@saved@\njit@tmp\expandafter\endcsname
+                      \csname\njit@tmp\endcsname
+      \else \njit@redefwarning\njit@tmp \fi
+    \fi}}
+
+% The citation style must be one of the styles in the packages.tex table.
+% Style files from older templates or from the web (such as an ama.bbx)
+% format references in ways the GSO does not accept.
+\def\njit@okstyles{njit-acm,chem-acs,njit-aip,njit-ama,alphabetic,numeric,%
+  apa,njit-asce,njit-harvard,ieee,njit-trb,njit-vancouver,%
+  chicago-authordate,chicago-authordate-trad}
+\AddToHook{begindocument/before}{%
+  \ifdefined\blx@bbxfile
+    \@tempswafalse
+    \@for\njit@tmp:=\njit@okstyles\do{%
+      \ifx\njit@tmp\blx@bbxfile\@tempswatrue\fi}%
+    \if@tempswa\else
+      \ClassWarningNoLine{njit_thesis}{%
+        The citation style `\blx@bbxfile' is not one of the styles in
+        the\MessageBreak table in packages.tex. Choose one from that
+        table (Table 5.1 of the guide)\MessageBreak and delete any old
+        .bbx and .cbx files that are not part of the template}%
+    \fi
+  \fi}
+
+% A quotation typed with a straight double quote " (csquotes,
+% \MakeOuterQuote in packages.tex) that is never closed makes csquotes
+% stop at \end{document} with "Unbalanced groups or invalid nesting",
+% which does not say where. The class remembers where each outer
+% quotation started and says so.
+\AddToHook{package/csquotes/after}{%
+  \let\njit@csq@bqgroup\csq@bqgroup
+  \protected\def\csq@bqgroup{%
+    \ifnum\csq@qlevel=\z@
+      \xdef\njit@csq@where{page \thepage\space
+        (\ifdefined\CurrentFile\CurrentFile, \fi line \the\inputlineno)}%
+    \fi
+    \njit@csq@bqgroup}%
+  \AtEndDocument{%
+    \ifnum\csq@qlevel>\z@
+      \ClassWarningNoLine{njit_thesis}{%
+        The quotation that starts with " on \njit@csq@where\MessageBreak
+        is never closed: a quotation opened with ``\space was probably
+        closed\MessageBreak with " instead of ''. Everything after it is
+        treated as quoted text}%
+    \fi}}
+
+% algorithm2e and the algorithm package (loaded in packages.tex) both
+% define an algorithm environment. A student who loads algorithm2e gets
+% its environment: the algorithm package's definitions are removed first.
+\AddToHook{package/algorithm2e/before}{%
+  \let\algorithm\@undefined \let\endalgorithm\@undefined
+  \expandafter\let\csname algorithm*\endcsname\@undefined
+  \expandafter\let\csname endalgorithm*\endcsname\@undefined
+  \let\listofalgorithms\@undefined
+  \ClassInfo{njit_thesis}{algorithm2e loaded: the algorithm package's
+    environment is replaced by algorithm2e's}}
+\AddToHook{package/algorithm2e/after}{%
+  \AtBeginDocument{\@ifundefined{l@algocf}{}{\let\l@algocf\l@figure}}}
+
+% [h] alone ("here, and nowhere else") often leaves a float stranded at
+% the end of a chapter; LaTeX changes it to [ht] with a warning. The class
+% quietly uses [htbp] instead, and [h!] becomes [!htbp].
+\def\njit@patchxfloat{%
+  \let\njit@xfloat\@xfloat
+  \def\@xfloat##1[##2]{%
+    \def\njit@tmp{##2}%
+    \ifx\njit@tmp\njit@fps@h \njit@xfloat{##1}[htbp]%
+    \else\ifx\njit@tmp\njit@fps@hx \njit@xfloat{##1}[!htbp]%
+    \else\ifx\njit@tmp\njit@fps@xh \njit@xfloat{##1}[!htbp]%
+    \else \njit@xfloat{##1}[##2]\fi\fi\fi}}
+\AtBeginDocument{\njit@patchxfloat}
+\def\njit@fps@h{h}\def\njit@fps@hx{h!}\def\njit@fps@xh{!h}
+
+% ---- Scan of the student's .tex files ------------------------------------
+\ExplSyntaxOn
+\seq_new:N \g__njit_lint_files_seq
+\ior_new:N \g__njit_lint_ior
+\int_new:N \l__njit_lint_line_int
+\bool_new:N \l__njit_lint_verb_bool
+\str_new:N \l__njit_lint_str
+\str_new:N \l__njit_lint_test_str
+% "Theorem 1.1 of Smith (1990)" is another paper's numbering, not a
+% cross-reference
+\regex_const:Nn \c__njit_lint_otherref_regex
+  { [A-Z][a-z]+ s? (?: ~ | \s )+ \(? [A-Z]? \d+ (?: \. \d+ )* \)? \s+ (?: of | in ) \s }
+\tl_new:N \l__njit_lint_file_tl
+
+% Every .tex file read from the document's folder (not from the TeX
+% installation) is scanned
+\cs_new_protected:Npn \__njit_lint_addfile:n #1
+  {
+    \str_if_eq:eeT { \str_range:nnn {#1} { -4 } { -1 } } { .tex }
+      {
+        \file_if_exist:nT { ./#1 }
+          { \seq_if_in:NnF \g__njit_lint_files_seq {#1}
+              { \seq_gput_right:Nn \g__njit_lint_files_seq {#1} } }
+      }
+  }
+\cs_generate_variant:Nn \__njit_lint_addfile:n { V }
+\AddToHook { file/before } { \__njit_lint_addfile:V \CurrentFileUsed }
+\AddToHook { begindocument/before }
+  { \__njit_lint_addfile:n { \c_sys_jobname_str .tex } }
+
+% The checks: name and pattern (the messages are defined after
+% \ExplSyntaxOff below, where spaces count)
+\seq_new:N \g__njit_lint_checks_seq
+% #1 = name, #2 = strings, one of which a line must contain before the
+% (slow) pattern is tried, #3 = pattern
+\cs_new_protected:Npn \__njit_lint_check:nnn #1#2#3
+  {
+    \exp_args:Nc \regex_const:Nn { c__njit_lint_#1_regex } {#3}
+    \clist_const:cx { c__njit_lint_#1_clist } {#2}
+    \seq_gput_right:Nn \g__njit_lint_checks_seq {#1}
+  }
+\cs_set_eq:NN \__njit_bs: \c_backslash_str
+\__njit_lint_check:nnn { noindent } { \__njit_bs: noindent }
+  { \\noindent (?: [^A-Za-z] | \Z ) }
+\__njit_lint_check:nnn { vspace } { skip, space }
+  { \\(?: vspace | vskip | bigskip | medskip | smallskip | addvspace ) (?: [^A-Za-z] | \Z ) }
+\__njit_lint_check:nnn { newpage } { page }
+  { \\(?: newpage | clearpage | pagebreak | cleardoublepage ) (?: [^A-Za-z] | \Z ) }
+\__njit_lint_check:nnn { eqnarray } { eqnarray }
+  { eqnarray }
+\__njit_lint_check:nnn { oldfont } { \__njit_bs: bf, \__njit_bs: it, \__njit_bs: rm, \__njit_bs: sl, \__njit_bs: sc, \__njit_bs: sf, \__njit_bs: tt, \__njit_bs: cal }
+  { \\(?: bf | it | rm | sl | sc | sf | tt | cal ) (?: [^A-Za-z] | \Z ) }
+\__njit_lint_check:nnn { def } { def }
+  { \\[gex]?def \s* \\ }
+\__njit_lint_check:nnn { counters } { \__njit_bs: setcounter, \__njit_bs: renewcommand }
+  { \\(?: renewcommand \*? \s* \{? \s* \\the (?: equation | section | subsection | subsubsection | chapter | figure | table | theorem )
+      | setcounter \s* \{ (?: equation | section | subsection | chapter | figure | table | page ) \} ) }
+\__njit_lint_check:nnn { citeauthor } { \__njit_bs: citeauthor }
+  { \\citeauthor \*? \s* \{ [^\}]* \} (?: ' s )? \s* [(,]? \s* (?: \\citeyear | \(? \d{4} ) }
+\__njit_lint_check:nnn { typedcite } { 16, 17, 18, 19, 20 }
+  { [A-Z][a-z]+ (?: \s+ et \s+ al\.? )? (?: \s+ \( | , \s+ ) (?: 1[6-9] | 20 ) \d\d [a-z]? \) }
+\__njit_lint_check:nnn { hardref } { Section, Chapter, Theorem, Lemma, Proposition, Corollary, Definition, Figure, Table, Equation, Appendix, Algorithm, Remark, Example }
+  { (?: Section | Chapter | Theorem | Lemma | Proposition | Corollary | Definition | Figure | Table | Equation | Appendix | Algorithm | Remark | Example ) s? (?: ~ | \s )+ \(? [A-Z]? \d+ (?: \. \d+ )* }
+\__njit_lint_check:nnn { quotes } { `` }
+  { `` [^'"]* " }
+
+% Comments, \verb text, and verbatim environments are not scanned
+\regex_const:Nn \c__njit_lint_comment_regex { (\A | [^\\]) \% .* }
+\regex_const:Nn \c__njit_lint_verb_regex
+  { \\(?: verb | lstinline ) \*? (?: \+ [^+]* \+ | \| [^|]* \| | ! [^!]* !
+      | = [^=]* = | / [^/]* / | @ [^@]* @ | " [^"]* " | : [^:]* : | \{ [^\}]* \} ) }
+\regex_const:Nn \c__njit_lint_beginverb_regex
+  { \\begin \s* \{ (?: verbatim | Verbatim | lstlisting | minted | comment | filecontents ) \*? \} }
+\regex_const:Nn \c__njit_lint_endverb_regex
+  { \\end \s* \{ (?: verbatim | Verbatim | lstlisting | minted | comment | filecontents ) \*? \} }
+\regex_const:Nn \c__njit_lint_ignore_regex { \% \s* NOCHECK \s* \Z }
+
+% A file that has not changed since the last run (same time stamp, same
+% class version) is not scanned again: its findings are copied from the
+% previous run's list.
+\tl_new:N \l__njit_lint_stamp_tl
+\tl_new:N \l__njit_lint_oldstamp_tl
+\int_new:N \g__njit_lint_found_int
+\cs_new_protected:Npn \__njit_lint_cached:n #1
+  {
+    \cs_if_exist:NTF \file_timestamp:n
+      { \tl_set:Nx \l__njit_lint_stamp_tl { \file_timestamp:n { ./#1 } - \njit@version } }
+      { \tl_clear:N \l__njit_lint_stamp_tl }
+    \iow_now:Nx \njit@prob@out { T || #1 | \l__njit_lint_stamp_tl | }
+    \bool_lazy_and:nnTF
+      { ! \tl_if_empty_p:N \l__njit_lint_stamp_tl }
+      { \prop_if_in_p:Nn \g__njit_lint_oldts_prop {#1} }
+      {
+        \prop_get:NnN \g__njit_lint_oldts_prop {#1} \l__njit_lint_oldstamp_tl
+        \str_if_eq:VVTF \l__njit_lint_stamp_tl \l__njit_lint_oldstamp_tl
+          {
+            \seq_if_exist:cT { g__njit_lint_old_ #1 _seq }
+              {
+                \seq_map_inline:cn { g__njit_lint_old_ #1 _seq }
+                  {
+                    \iow_now:Nn \njit@prob@out {##1}
+                    \int_gincr:N \g__njit_lint_found_int
+                  }
+              }
+          }
+          { \__njit_lint_file:n {#1} }
+      }
+      { \__njit_lint_file:n {#1} }
+  }
+\cs_new_protected:Npn \__njit_lint_file:n #1
+  {
+    \int_zero:N \l__njit_lint_line_int
+    \bool_set_false:N \l__njit_lint_verb_bool
+    \tl_set:Nn \l__njit_lint_file_tl {#1}
+    \ior_open:Nn \g__njit_lint_ior { ./#1 }
+    \ior_str_map_inline:Nn \g__njit_lint_ior
+      {
+        \int_incr:N \l__njit_lint_line_int
+        \str_set:Nn \l__njit_lint_str {##1}
+        \bool_if:NTF \l__njit_lint_verb_bool
+          {
+            \str_if_in:NnT \l__njit_lint_str { end }
+              {
+                \regex_match:NVT \c__njit_lint_endverb_regex \l__njit_lint_str
+                  { \bool_set_false:N \l__njit_lint_verb_bool }
+              }
+          }
+          {
+            \str_if_in:NnTF \l__njit_lint_str { NOCHECK }
+              {
+                \regex_match:NVTF \c__njit_lint_ignore_regex \l__njit_lint_str
+                  { \use_none:n } { \use:n }
+              }
+              { \use:n }
+              {
+                \str_if_in:NVT \l__njit_lint_str \c_percent_str
+                  { \regex_replace_once:NnN \c__njit_lint_comment_regex { \1 } \l__njit_lint_str }
+                \str_if_in:NnT \l__njit_lint_str { verb }
+                  { \regex_replace_all:NnN \c__njit_lint_verb_regex { } \l__njit_lint_str }
+                \str_if_in:NnT \l__njit_lint_str { lstinline }
+                  { \regex_replace_all:NnN \c__njit_lint_verb_regex { } \l__njit_lint_str }
+                \__njit_lint_line:
+                \str_if_in:NnT \l__njit_lint_str { begin }
+                  {
+                    \regex_match:NVT \c__njit_lint_beginverb_regex \l__njit_lint_str
+                      { \bool_set_true:N \l__njit_lint_verb_bool }
+                  }
+              }
+          }
+      }
+    \ior_close:N \g__njit_lint_ior
+  }
+\cs_generate_variant:Nn \regex_match:NnT { NV }
+\cs_new_protected:Npn \__njit_lint_line:
+  {
+    \str_if_empty:NF \l__njit_lint_str
+      {
+        \seq_map_inline:Nn \g__njit_lint_checks_seq
+          {
+            \__njit_lint_if_trigger:nT {##1}
+              {
+            \str_set_eq:NN \l__njit_lint_test_str \l__njit_lint_str
+            \str_if_eq:nnT {##1} { hardref }
+              { \regex_replace_all:NnN \c__njit_lint_otherref_regex { } \l__njit_lint_test_str }
+            \regex_match:cVT { c__njit_lint_##1_regex } \l__njit_lint_test_str
+              {
+                \iow_now:Nx \njit@prob@out
+                  {
+                    S || \l__njit_lint_file_tl | \int_use:N \l__njit_lint_line_int |
+                    \use:c { njit@lintmsg@##1 }
+                  }
+                \int_gincr:N \g__njit_lint_found_int
+              }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \regex_match:NnT { cV }
+\cs_generate_variant:Nn \str_if_in:NnT { NV }
+\cs_new_protected:Npn \__njit_lint_if_trigger:nT #1#2
+  {
+    \clist_map_inline:cn { c__njit_lint_#1_clist }
+      {
+        \str_if_in:NnT \l__njit_lint_str {##1}
+          { \clist_map_break:n {#2} }
+      }
+  }
+
+\cs_new_protected:Npn \__njit_lint_run:
+  {
+    \seq_map_function:NN \g__njit_lint_files_seq \__njit_lint_cached:n
+    % One summary line in the log (not on the report twice)
+    \int_compare:nNnT \g__njit_lint_found_int > 0
+      {
+        \legacy_if_set_true:n { njit@probskip }
+        \ClassWarningNoLine { njit_thesis }
+          {
+            The~source~check~found~\int_use:N \g__njit_lint_found_int \space
+            line(s)~to~fix;~see~the~problem~report
+          }
+        \legacy_if_set_false:n { njit@probskip }
+      }
+  }
+\AddToHook { enddocument/afterlastpage } { \__njit_lint_run: }
+\ExplSyntaxOff
+
+% Messages of the source checks
+\def\njit@lintmsg#1#2{\@namedef{njit@lintmsg@#1}{#2}}
+\njit@lintmsg{noindent}{\string\noindent: the template indents paragraphs and sets the first line after a heading flush left as the GSO requires. Delete it (Guide, Let the Template Do the Formatting).}
+\njit@lintmsg{vspace}{Manual vertical space (\string\vspace, \string\bigskip, ...): the template spaces headings, paragraphs, and floats as the GSO requires. Delete it.}
+\njit@lintmsg{newpage}{Manual page break (\string\newpage, \string\clearpage): chapters already start on a new page, and floats find their own place. Delete it.}
+\njit@lintmsg{eqnarray}{eqnarray puts too much space around the = sign. Use align (or align* ) from amsmath.}
+\njit@lintmsg{oldfont}{Old font command (\string\bf, \string\it, \string\rm, \string\cal, ...) from LaTeX 2.09. Use \string\textbf{...}, \string\emph{...}, \string\textrm{...}, \string\mathcal{...}.}
+\njit@lintmsg{def}{\string\def\space silently replaces any command of the same name, including LaTeX's own. Use \string\newcommand, which stops with an error if the name is taken.}
+\njit@lintmsg{counters}{Manual numbering (\string\setcounter, \string\renewcommand{\string\the...}): the template numbers chapters, appendices, equations, figures, and tables. Delete it.}
+\njit@lintmsg{citeauthor}{A citation built from \string\citeauthor\space and a year: use \string\textcite{key} for Author (Year) and \string\cite{key} for (Author, Year) with an author-year style, so the citation style decides the format.}
+\njit@lintmsg{typedcite}{Possibly a citation typed by hand, such as Smith (1996): every source must be cited with \string\cite\space or \string\textcite\space and listed in references.bib.}
+\njit@lintmsg{hardref}{Possibly a cross-reference typed by hand, such as Section 2.1: if it refers to your thesis, use \string\label\space and \string\cref, so the number is always right.}
+\njit@lintmsg{quotes}{A quotation opened with `` and closed with ": close it with '' (two apostrophes).}
+
+% ---- The report page ------------------------------------------------------
+% Hints for common messages, printed under the message
+\ExplSyntaxOn
+\seq_new:N \g__njit_prob_hints_seq
+\cs_new_protected:Npn \__njit_prob_hint:nn #1#2
+  {
+    \seq_gput_right:Nn \g__njit_prob_hints_seq { {#1} {#2} }
+  }
+\cs_new_protected:Npn \__njit_prob_printhint:n #1
+  {
+    \seq_map_inline:Nn \g__njit_prob_hints_seq
+      {
+        \__njit_prob_printhint_aux:nnn {#1} ##1
+      }
+  }
+\cs_new_protected:Npn \__njit_prob_printhint_aux:nnn #1#2#3
+  {
+    \regex_match:nnT {#2} {#1}
+      { \par\nopagebreak\textit{#3} \seq_map_break: }
+  }
+
+\seq_new:N \l__njit_prob_places_seq
+\int_new:N \l__njit_prob_n_int
+\tl_new:N \l__njit_prob_show_tl
+% Shorten "Package hyperref Warning: ..." to "hyperref: ..."
+\cs_new_protected:Npn \__njit_prob_shorten:N #1
+  {
+    \regex_replace_once:nnN
+      { \A (?: Package | Class ) \s+ (\S+) \s+ (?: Warning | Error ) : \s* }
+      { \1 :\  } #1
+    \regex_replace_once:nnN
+      { \A LaTeX \s+ (?: Font \s+ )? (?: Warning | Error ) : \s* } { } #1
+    \regex_replace_once:nnN { \A njit_thesis : \s* } { } #1
+  }
+
+% #1 = E, S, or W: print the items of that type
+\cs_new_protected:Npn \__njit_prob_section:nn #1#2
+  {
+    \int_zero:N \l__njit_prob_n_int
+    \seq_map_inline:Nn \g__njit_prob_keys_seq
+      {
+        \str_if_eq:eeT { \str_head:n {##1} } {#1}
+          { \int_incr:N \l__njit_prob_n_int }
+      }
+    \int_compare:nNnT \l__njit_prob_n_int > 0
+      {
+        \par\addvspace{10pt}
+        {\large\bfseries #2~(\int_use:N \l__njit_prob_n_int)\par}
+        \nopagebreak\vspace{4pt}
+        \seq_map_inline:Nn \g__njit_prob_keys_seq
+          {
+            \str_if_eq:eeT { \str_head:n {##1} } {#1}
+              { \__njit_prob_item:n {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__njit_prob_item:n #1
+  {
+    \tl_set:Nx \l__njit_prob_show_tl { \str_range:nnn {#1} { 3 } { -1 } }
+    \__njit_prob_shorten:N \l__njit_prob_show_tl
+    \seq_set_split:Nnx \l__njit_prob_places_seq { ; }
+      { \prop_item:Nn \g__njit_prob_where_prop {#1} }
+    \seq_remove_duplicates:N \l__njit_prob_places_seq
+    \seq_remove_all:Nn \l__njit_prob_places_seq { }
+    \par\addvspace{6pt}
+    \begingroup
+    \leftskip=1.5em
+    \noindent\llap{\textbullet\hspace{0.7em}}
+    \__njit_prob_typeset:V \l__njit_prob_show_tl
+    \__njit_prob_printhint:V \l__njit_prob_show_tl
+    \int_compare:nNnT { \seq_count:N \l__njit_prob_places_seq } > 0
+      {
+        \par\nopagebreak
+        {
+          \color{njit@probgray}
+          \int_compare:nNnTF { \prop_item:Nn \g__njit_prob_count_prop {#1} } > 1
+            { \prop_item:Nn \g__njit_prob_count_prop {#1} ~ times:~ } { At~ }
+          \str_if_eq:eeTF { \str_head:n {#1} } { S }
+            { \__njit_prob_fileplaces: }
+            { \__njit_prob_places:n { 12 } }
+        }
+      }
+    \par
+    \endgroup
+  }
+% Message text is a string: print ` and ' as themselves, not as curly
+% quotes
+\cs_new_protected:Npn \__njit_prob_typeset:n #1
+  {
+    \tl_set:Nn \l__njit_prob_tmp_tl {#1}
+    \tl_replace_all:Nxn \l__njit_prob_tmp_tl { \c_backslash_str } { \penalty 0 \textbackslash }
+    \tl_replace_all:Nxn \l__njit_prob_tmp_tl { ` } { \textasciigrave }
+    \tl_replace_all:Nxn \l__njit_prob_tmp_tl { ' } { \textquotesingle }
+    \tl_use:N \l__njit_prob_tmp_tl
+  }
+\cs_generate_variant:Nn \__njit_prob_typeset:n { V }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Nxn }
+% Places such as "p. 12 (chapter3.tex, line 40)": at most #1 of them
+\cs_new_protected:Npn \__njit_prob_places:n #1
+  {
+    \int_compare:nNnTF { \seq_count:N \l__njit_prob_places_seq } > {#1}
+      {
+        \int_step_inline:nn {#1}
+          { \seq_item:Nn \l__njit_prob_places_seq {##1} ;~ }
+        and~ \int_eval:n { \seq_count:N \l__njit_prob_places_seq - #1 } ~ more
+      }
+      { \seq_use:Nn \l__njit_prob_places_seq { ;~ } }
+  }
+% Places "file:line" of the source scan, grouped by file:
+% "chapter3.tex lines 8, 12, 13; appendixB.tex line 23"
+\tl_new:N \l__njit_prob_file_tl
+\clist_new:N \l__njit_prob_lines_clist
+\int_new:N \l__njit_prob_nlines_int
+\int_new:N \l__njit_prob_shown_int
+\cs_new_protected:Npn \__njit_prob_fileplaces:
+  {
+    \tl_clear:N \l__njit_prob_file_tl
+    \int_zero:N \l__njit_prob_shown_int
+    \seq_map_inline:Nn \l__njit_prob_places_seq
+      {
+        \int_compare:nNnTF \l__njit_prob_shown_int < { 30 }
+          { \__njit_prob_fileplace:w ##1 \q_stop }
+          { \seq_map_break: }
+      }
+    \__njit_prob_flushfile:
+    \int_compare:nNnT { \seq_count:N \l__njit_prob_places_seq } > \l__njit_prob_shown_int
+      {
+        ;~ and~ \int_eval:n { \seq_count:N \l__njit_prob_places_seq - \l__njit_prob_shown_int } ~ more
+      }
+  }
+\cs_new_protected:Npn \__njit_prob_fileplace:w #1 : #2 \q_stop
+  {
+    \tl_if_eq:NnF \l__njit_prob_file_tl {#1}
+      {
+        \__njit_prob_flushfile:
+        \tl_set:Nn \l__njit_prob_file_tl {#1}
+      }
+    \clist_put_right:Nn \l__njit_prob_lines_clist {#2}
+    \int_incr:N \l__njit_prob_shown_int
+  }
+\cs_new_protected:Npn \__njit_prob_flushfile:
+  {
+    \clist_if_empty:NF \l__njit_prob_lines_clist
+      {
+        \int_compare:nNnT \l__njit_prob_shown_int > { \clist_count:N \l__njit_prob_lines_clist } { ;~ }
+        \tl_use:N \l__njit_prob_file_tl \c_space_tl
+        \int_compare:nNnTF { \clist_count:N \l__njit_prob_lines_clist } = 1 { line } { lines }
+        \c_space_tl
+        \clist_use:Nn \l__njit_prob_lines_clist { ,~ }
+        \clist_clear:N \l__njit_prob_lines_clist
+      }
+  }
+\cs_generate_variant:Nn \__njit_prob_printhint:n { V }
+\cs_generate_variant:Nn \seq_set_split:Nnn { Nnx }
+
+\cs_new_protected:Npn \njit@problemreport
+  {
+    \legacy_if:nF { njit@final }
+      {
+        \seq_if_empty:NF \g__njit_prob_keys_seq
+          {
+            \clearpage
+            \begingroup
+            \setcounter{page}{1}
+            \gdef\thepage{Report~\arabic{page}}
+            \pagestyle{empty}
+            \singlespacing \normalfont \small
+            \raggedright \parindent=0pt
+            \overfullrule=0pt \emergencystretch=3em \sloppy
+            {\centering\Large\bfseries\color{njit@probred}
+              PROBLEM~REPORT~\par}
+            \vspace{6pt}
+            {\centering\bfseries
+              This~page~is~not~part~of~your~thesis.~It~disappears~when~the~problems~below~are~fixed.\par}
+            \vspace{8pt}
+            LaTeX~found~these~problems~the~last~time~this~document~was~compiled.~
+            Each~is~listed~once,~with~the~places~where~it~happens:~the~PDF~page~
+            (p.~12)~and~the~file~and~line,~or~just~the~file~and~line~(chapter3.tex:40).~
+            The~guide~explains~each~rule.~After~fixing~a~problem,~compile~again;~
+            the~report~shows~the~compilation~before~the~last~one,~so~some~problems~take~
+            two~runs~to~disappear.\par
+            \__njit_prob_section:nn { E } { Errors }
+            \__njit_prob_section:nn { S } { Habits~the~guide~asks~you~to~avoid }
+            \__njit_prob_section:nn { W } { Warnings }
+            \par\addvspace{12pt}
+            \textbf{Also~check~the~log.}~Some~errors~cannot~be~listed~here:~
+            look~in~the~log~file~(on~Overleaf,~the~Logs~and~output~files~button)~
+            for~lines~that~start~with~an~exclamation~mark~(!),~such~as~
+            ``Undefined~control~sequence''~or~``Missing~\$~inserted''.~
+            Lines~that~run~into~the~right~margin~are~marked~with~a~black~bar.~
+            The~class~option~\texttt{final}~(\texttt{\string\documentclass[final]\{njit\textunderscore{}thesis\}})~
+            hides~this~report~and~the~bars;~use~it~only~when~nothing~is~left~to~fix.\par
+            \clearpage
+            \endgroup
+          }
+      }
+  }
+
+% Hints for common messages
+\__njit_prob_hint:nn { Token\ not\ allowed\ in\ a\ PDF\ string }
+  { Math~or~a~command~in~a~heading:~give~the~PDF~bookmark~plain~text~with~
+    \string\texorpdfstring\{\$M(s)\$\}\{M(s)\}. }
+\__njit_prob_hint:nn { Reference\ .*\ undefined }
+  { No~\string\label{}~with~this~name:~check~the~spelling,~or~add~the~\string\label. }
+\__njit_prob_hint:nn { Citation\ .*\ undefined }
+  { This~key~is~not~in~references.bib,~or~Biber~has~not~run~yet. }
+\__njit_prob_hint:nn { multiply\ defined }
+  { Two~\string\label{}~commands~use~the~same~name;~rename~one~of~them. }
+\__njit_prob_hint:nn { already\ defined }
+  { A~\string\newcommand{}~or~\string\newtheorem{}~uses~a~name~that~is~already~taken:~choose~another~name. }
+\__njit_prob_hint:nn { ended\ by\ \\end\{document\} }
+  { An~environment~is~opened~with~\string\begin{}~but~never~closed~with~\string\end. }
+\__njit_prob_hint:nn { Unbalanced\ groups\ or\ invalid\ nesting }
+  { Usually~a~quotation~started~with~"~and~never~closed;~see~the~quotation~item~below. }
+\__njit_prob_hint:nn { float\ specifier\ changed }
+  { Leave~out~the~placement~option~or~use~[htbp]. }
+\ExplSyntaxOff
+\definecolor{njit@probred}{rgb}{0.75,0,0}
+\definecolor{njit@probgray}{gray}{0.35}
 
 \endinput

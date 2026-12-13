@@ -53,6 +53,8 @@
 % (Algorithm 3.1), sets its title above it between rules, and lists it in
 % the List of Algorithms. Write the pseudocode inside it with the algorithmic
 % environment from algpseudocode. Do not put algorithms in a figure (GSO).
+% If you prefer the algorithm2e package, load it below the hyperref line;
+% the class then lets algorithm2e's algorithm environment replace this one.
 \usepackage[chapter]{algorithm}
 \usepackage{algpseudocode}
 \renewcommand{\algorithmicrequire}{\textbf{Input:}}
@@ -102,9 +104,10 @@
 % authoryear style with titles in sentence case, as in Cite Them Right.
 % njit-vancouver is biblatex's vancouver style with titles in sentence case
 % and commas between all authors (no "and"), as the Vancouver guide asks.
-% Use the styles with the njit- prefix rather than biblatex's own ones. Each file explains at the top what it does. The folder
-% Appendix B of the guide shows every style in this table applied to the
-% same sources.
+% Use the styles with the njit- prefix rather than biblatex's own ones;
+% each file explains at the top what it does. Appendix B of the guide shows
+% every style in this table applied to the same sources. The class warns
+% (on the problem report) about any style that is not in this table.
 %
 % Chicago is loaded through its own package, biblatex-chicago, instead of
 % style=. Replace the whole \usepackage[...]{biblatex} line below with

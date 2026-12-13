@@ -21,4 +21,5 @@ NJIT-Thesis-Quick-Reference.pdf
 *.synctex.gz
 *.fdb_latexmk
 *.fls
+*.problems
 .DS_Store

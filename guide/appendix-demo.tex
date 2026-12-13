@@ -75,7 +75,7 @@ CTAN & \href{https://ctan.org}{\nolinkurl{ctan.org}} & Documentation for every p
 
 % \clearpage prints the floating Table A.1 first, so the tables stay in
 % order; a longtable does not float and would otherwise come out first.
-\clearpage
+\clearpage %NOCHECK
 \section{Tables Longer Than One Page}
 
 A table too long for one page is typed with the \texttt{longtable} environment instead of a \texttt{table} environment, as in \cref{table:longsample}. It does not float: it starts where it is typed and continues onto as many pages as it needs. Its title goes in the \verb+\endfirsthead+ part; the \verb+\endhead+ part, which starts with the class command \verb+\tablecontinued+, is repeated at the top of every later page, so each of them begins with ``\textbf{Table X.x (Continued)}'' and the column headings (GSO). The continued title is not listed again in the List of Tables.

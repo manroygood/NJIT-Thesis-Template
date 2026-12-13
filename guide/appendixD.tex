@@ -66,7 +66,7 @@ NJIT-Thesis-Template/
 \end{verbatim}
 }
 
-Compiling also creates \texttt{main.pdf} and a set of auxiliary files with the same base name (\texttt{main.aux}, \texttt{.bbl}, \texttt{.bcf}, \texttt{.blg}, \texttt{.fdb\_latexmk}, \texttt{.fls}, \texttt{.lof}, \texttt{.log}, \texttt{.lot}, \texttt{.run.xml}, \texttt{.synctex.gz}, and \texttt{.toc}). These are rebuilt on every run and can be deleted at any time.
+Compiling also creates \texttt{main.pdf} and a set of auxiliary files with the same base name (\texttt{main.aux}, \texttt{.bbl}, \texttt{.bcf}, \texttt{.blg}, \texttt{.fdb\_latexmk}, \texttt{.fls}, \texttt{.lof}, \texttt{.log}, \texttt{.lot}, \texttt{.problems} (the list behind the Problem Report, \cref{sec:errors}), \texttt{.run.xml}, \texttt{.synctex.gz}, and \texttt{.toc}). These are rebuilt on every run and can be deleted at any time.
 
 \section{What Each File Contains}
 \label{sec:filedescriptions}
@@ -100,7 +100,7 @@ Here is what each file contains and how to edit it. The files of the starter doc
   \item \texttt{listofdefinitions.tex}: Contains a two-column table of terms and definitions in alphabetical order, one \verb+\term{term}{definition}+ per row. Included via \verb+\glossaryofterms+ in \texttt{main.tex}. Only in \texttt{guide/}, like the List of Symbols.
 
 
-  \item \texttt{chapter1.tex}, \texttt{chapter2.tex}, \ldots: The individual chapter files. Keeping chapters in separate files allows you to comment out finished chapters while drafting new ones to speed up compilation. The starter has two, with a table in Chapter 1 and a figure in Chapter 2. The guide has five: getting started, what the GSO requires, writing the text, figures and tables, and references and submission.
+  \item \texttt{chapter1.tex}, \texttt{chapter2.tex}, \ldots: The individual chapter files. Keeping chapters in separate files allows you to comment out finished chapters while drafting new ones to speed up compilation. The starter has two, with a table in Chapter 1 and a figure in Chapter 2. The guide has five: getting started, what the GSO requires, writing the text, figures and tables, and references and submission. %NOCHECK
 
   \item \texttt{table.tex}: \cref{table:gso_rules}, kept in its own file and pulled into \texttt{chapter2.tex} with \verb+\input+, to show how a large or script-generated table can be kept out of the chapter text.
 

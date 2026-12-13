@@ -21,25 +21,27 @@
      \begingroup
      \expandafter\let\csname AM@SuspendTagging\endcsname\relax
      \expandafter\let\csname AM@ResumeTagging\endcsname\relax
+     % pdfpages does not pass alt= on to \includegraphics, so it is set
+     % as the default for every graphic inside this group.
+     \setkeys{Gin}{alt={Sample page for the #1 citation style: its main
+       features, how to type sources in references.bib for it, and the
+       reference list it produces from this guide's sample sources. A
+       version of this page that screen readers can read is the file
+       guide/citation-styles/style-#2.pdf in the template.}}%
      \includepdf[pages=1,pagecommand={\thispagestyle{plain}%
-       \section{#1}\label{sec:style-#2}},
-       alt={Sample page for the #1 citation style: its main features, how
-         to type sources in references.bib for it, and the reference list it
-         produces from this guide's sample sources. A version of this page
-         that screen readers can read is the file
-         guide/citation-styles/style-#2.pdf in the template.}]%
+       \section{#1}\label{sec:style-#2}}]%
       {citation-styles/style-#2.pdf}%
      \endgroup}
     {\section{#1}\label{sec:style-#2}%
      The sample page for this style is missing. Run \texttt{latexmk} in the
-     \texttt{citation-styles} folder to build it.\clearpage}}
+     \texttt{citation-styles} folder to build it.\clearpage}} %NOCHECK
 
 \chapter{Citation styles}
 \label{app:citestyles}
 
 This appendix supports \cref{sec:citestyles}. \cref{tab:style-settings} lists the citation styles that the programs recommend (\cref{tab:phd-styles}) and how to select each one, and \cref{tab:style-resources} points to the official guide, or a reliable summary, for each. The citation style is your choice, made with your advisor, based on the conventions in your discipline; the template gives you a working technical setup for it, and the official guide teaches its rules. The sections that follow give each style one page. Each page lists the style's main distinguishing features and says how to type your sources in \texttt{references.bib} for it. It ends with the reference list the style produces from the same sources, in the same order, on every page: two books, a journal article, an article with many authors, a chapter in a book, a dissertation, software documentation, and a website. The citations are typed with \verb+\cite+, as in the rest of this guide. Some styles need another command or more care; their pages say so under Special Instructions, so read them before you choose.
 
-Choose your citation style early, before you write much of the text, because the style changes how you write sentences that mention a source. In a style that cites with superscript numbers, such as AMA, or ACS and AIP when they cite with \verb+\autocite+, the number is not a word of the sentence: you cannot write ``In Reference\textsuperscript{5} it is shown that \ldots'' or ``as shown in\textsuperscript{5}''. You must name the authors instead, as in ``Knuth and Plass\textsuperscript{5} showed that \ldots''. In an author-year style, such as APA, Chicago, or Harvard, the authors' names are already part of the citation, and \verb+\textcite+ makes them part of the sentence: ``Knuth and Plass (1981) showed that \ldots''. Changing to a style of a different kind late in the work means rewriting these sentences by hand throughout the dissertation.
+Choose your citation style early, before you write much of the text, because the style changes how you write sentences that mention a source. In a style that cites with superscript numbers, such as AMA, or ACS and AIP when they cite with \verb+\autocite+, the number is not a word of the sentence: you cannot write ``In Reference\textsuperscript{5} it is shown that \ldots'' or ``as shown in\textsuperscript{5}''. You must name the authors instead, as in ``Knuth and Plass\textsuperscript{5} showed that \ldots''. In an author-year style, such as APA, Chicago, or Harvard, the authors' names are already part of the citation, and \verb+\textcite+ makes them part of the sentence: ``Knuth and Plass (1981) showed that \ldots''. Changing to a style of a different kind late in the work means rewriting these sentences by hand throughout the dissertation. %NOCHECK
 
 To use a style, set \texttt{style=} on the \texttt{biblatex} line in \texttt{packages.tex} to the value in \cref{tab:style-settings}, and compile the thesis again; nothing else changes. Chicago is the exception: replace the \texttt{biblatex} line as the comment in \texttt{packages.tex} shows. The ACM, AIP, AMA, ASCE, and TRB styles come with the template, because \texttt{biblatex} has none of its own. So do Harvard and Vancouver styles that capitalize titles as their guides ask; the Vancouver style also separates the authors with commas only.
 
@@ -105,7 +107,7 @@ Vancouver & Purdue University Libraries:\newline {\small\url{https://guides.lib.
 \end{table}
 
 % Print the tables above before the first style page.
-\clearpage
+\clearpage %NOCHECK
 \stylesample{ACM}{acm}
 \stylesample{ACS}{acs}
 \stylesample{AIP}{aip}
