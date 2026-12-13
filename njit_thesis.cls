@@ -1298,12 +1298,26 @@
 
 \newif\ifnjit@appendix
 
+% Cross-references to appendices. cleveref (loaded in packages.tex) is
+% meant to call a chapter after \appendix an "Appendix", and a section in
+% it a "subappendix" (named "Section" in packages.tex). Since LaTeX 2024,
+% LaTeX's own fix for cleveref records every \label from the counter's
+% name, so \cref printed "Chapter B" for Appendix B. \crefalias tells
+% both versions of the code which name to use.
+\def\njit@crefappendix{%
+  \ifdefined\crefalias
+    \crefalias{chapter}{appendix}%
+    \crefalias{section}{subappendix}%
+    \crefalias{subsection}{subsubappendix}%
+  \fi}
+
 % For multiple appendices: \appendix then \chapter{Title}, lettered A, B, ...
 \renewcommand\appendix{%
   \par
   \setcounter{chapter}{0}%
   \setcounter{section}{0}%
   \njit@appendixtrue
+  \njit@crefappendix
   \gdef\@chapapp{\appendixname}%
   \gdef\thechapter{\@Alph\c@chapter}%
 }
@@ -1315,6 +1329,7 @@
   \par
   \njit@checktitle{oneappendix}{#1}%
   \njit@appendixtrue
+  \njit@crefappendix
   \gdef\@chapapp{\appendixname}%
   \gdef\thechapter{\@Alph\c@chapter}%
   \clearpage
