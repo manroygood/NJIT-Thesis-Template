@@ -39,7 +39,7 @@
 % YYYY/MM/DD. Change it whenever a new version is released. It is printed in
 % the log and stored in the PDF's document properties (see \njit@pdfinfo),
 % so the GSO can tell which version of the template a student used.
-\def\njit@version{2026/12/12}
+\def\njit@version{2026/12/13}
 \ProvidesClass{njit_thesis}[\njit@version\space NJIT Dissertation LaTeX class]
 
 % =============================================================
@@ -1727,7 +1727,8 @@
   {
     \tl_set:Nx \l__njit_prob_key_tl
       { \l__njit_prob_type_tl | \l__njit_prob_msg_tl }
-    % The place: "chapter3.tex:40" for the source scan,
+    % The place: "chapter3.tex:40" for the source scan (printed as
+    % "chapter3.tex line 40"),
     % "p. 12 (chapter3.tex, line 40)" otherwise
     \tl_set:Nx \l__njit_prob_place_tl
       {
@@ -2367,7 +2368,7 @@
             \vspace{8pt}
             LaTeX~found~these~problems~the~last~time~this~document~was~compiled.~
             Each~is~listed~once,~with~the~places~where~it~happens:~the~PDF~page~
-            (p.~12)~and~the~file~and~line,~or~just~the~file~and~line~(chapter3.tex:40).~
+            (p.~12)~and~the~file~and~line,~or~just~the~file~and~line~(chapter3.tex~line~40).~
             The~guide~explains~each~rule.~After~fixing~a~problem,~compile~again;~
             the~report~shows~the~compilation~before~the~last~one,~so~some~problems~take~
             two~runs~to~disappear.\par
