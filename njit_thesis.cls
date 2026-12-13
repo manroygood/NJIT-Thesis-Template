@@ -756,17 +756,22 @@
   \ifdefined\Cref \let\njit@Cref\Cref \def\Cref{\njit@Cref*}\fi
   \ifdefined\hyperref \let\njit@ref\ref \def\ref{\njit@ref*}\fi}
 
-\renewcommand\tableofcontents{%
-  \def\njit@listbm{Table of Contents}\njit@listheading{\contentsname}{\vskip 10pt\njit@colhead{Chapter}{Page}}{\njit@colhead{Chapter}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{toc}}%
-  \njit@endcontinued
-}
+% \njit@makelist{bookmark}{heading}{column name}{file extension}: the
+% Table of Contents and the Lists of Tables, Figures, and Algorithms, with
+% the column header "column name ... Page" under the heading and on every
+% continuation page.
+\newcommand{\njit@makelist}[4]{%
+  \def\njit@listbm{#1}%
+  \njit@listheading{#2}{\vskip 10pt\njit@colhead{#3}{Page}}{\njit@colhead{#3}{Page}}%
+  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{#4}}%
+  \njit@endcontinued}
 
+\renewcommand\tableofcontents{%
+  \njit@makelist{Table of Contents}{\contentsname}{Chapter}{toc}}
 \renewcommand\listoffigures{%
-  \def\njit@listbm{List of Figures}\njit@listheading{\listfigurename}{\vskip 10pt\njit@colhead{Figure}{Page}}{\njit@colhead{Figure}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{lof}}%
-  \njit@endcontinued
-}
+  \njit@makelist{List of Figures}{\listfigurename}{Figure}{lof}}
+\renewcommand\listoftables{%
+  \njit@makelist{List of Tables}{\listtablename}{Table}{lot}}
 
 % List of Algorithms, for the algorithm environment of the algorithm
 % package (loaded in packages.tex), in the same format as the other lists
@@ -774,15 +779,7 @@
   \@ifundefined{listofalgorithms}{}{%
     \let\l@algorithm\l@figure
     \renewcommand\listofalgorithms{%
-      \def\njit@listbm{List of Algorithms}\njit@listheading{LIST OF ALGORITHMS}{\vskip 10pt\njit@colhead{Algorithm}{Page}}{\njit@colhead{Algorithm}{Page}}%
-      {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{loa}}%
-      \njit@endcontinued}}}
-
-\renewcommand\listoftables{%
-  \def\njit@listbm{List of Tables}\njit@listheading{\listtablename}{\vskip 10pt\njit@colhead{Table}{Page}}{\njit@colhead{Table}{Page}}%
-  {\singlespacing\emergencystretch=2.5em \njit@nolinks\@starttoc{lot}}%
-  \njit@endcontinued
-}
+      \njit@makelist{List of Algorithms}{LIST OF ALGORITHMS}{Algorithm}{loa}}}}
 
 \renewcommand{\@pnumwidth}{2.5em}
 \renewcommand{\@tocrmarg}{3.5em}
@@ -872,6 +869,17 @@
 \def\njit@institute{New Jersey Institute of Technology and \par Rutgers, The State University of New Jersey---Newark}
 \def\njit@major{Mathematical Sciences}
 
+% \njit@addtolist{list}{flag}{A}{B} appends the pair {A}{B} to the
+% comma-separated list \njit@<list> and sets \ifnjit@<flag> true. The
+% page generators of section 8 walk the list with \@for.
+\def\njit@addtolist#1#2#3#4{%
+  \expandafter\ifx\csname ifnjit@#2\expandafter\endcsname\csname iftrue\endcsname
+    \expandafter\g@addto@macro\csname njit@#1\endcsname{,{{#3}{#4}}}%
+  \else
+    \expandafter\gdef\csname njit@#1\endcsname{{{#3}{#4}}}%
+    \global\csname njit@#2true\endcsname
+  \fi}
+
 % Advisor: \advisor{Name}{Title, Institution}
 \def\advisor#1#2{\gdef\njit@advisorname{#1}\gdef\njit@advisortitle{#2}}
 \def\njit@advisorname{\@latex@warning@no@line{No advisor given}}
@@ -883,39 +891,18 @@
 % committee members.
 \newif\ifnjit@coadvisors
 \def\njit@coadvisors{}
-\newcommand{\coadvisor}[2]{%
-  \ifnjit@coadvisors
-    \g@addto@macro\njit@coadvisors{,{{#1}{#2}}}%
-  \else
-    \gdef\njit@coadvisors{{{#1}{#2}}}%
-    \global\njit@coadvisorstrue
-  \fi
-}
+\newcommand{\coadvisor}[2]{\njit@addtolist{coadvisors}{coadvisors}{#1}{#2}}
 
 % Committee members: \member{Name}{Title, Institution}
 \newif\ifnjit@members
 \def\njit@committee{}
-\newcommand{\member}[2]{%
-  \ifnjit@members
-    \g@addto@macro\njit@committee{,{{#1}{#2}}}%
-  \else
-    \gdef\njit@committee{{{#1}{#2}}}%
-    \global\njit@memberstrue
-  \fi
-}
+\newcommand{\member}[2]{\njit@addtolist{committee}{members}{#1}{#2}}
 
 % Degrees for the biographical sketch:
 %   \degreeearned{Degree}{University, City, State, Year}
 \newif\ifnjit@degrees
 \def\njit@degrees{}
-\newcommand{\degreeearned}[2]{%
-  \ifnjit@degrees
-    \g@addto@macro\njit@degrees{,{{#1}{#2}}}%
-  \else
-    \gdef\njit@degrees{{{#1}{#2}}}%
-    \global\njit@degreestrue
-  \fi
-}
+\newcommand{\degreeearned}[2]{\njit@addtolist{degrees}{degrees}{#1}{#2}}
 
 % Abstract: \abstract{...} in main.tex. This replaces the abstract
 % environment of the report class; using \begin{abstract} stops the build
@@ -1128,15 +1115,15 @@
 }
 
 % Presentations and publications: entries of references.bib with
-% keywords = {me}, newest first (biblatex refsection)
+% keywords = {me}, newest first (biblatex refsection). The list has no
+% heading of its own (heading=none): the line above it is the heading.
 \newcommand{\printmypublications}{%
   \par\bigskip\noindent {\bfseries Presentations and Publications:}\par
   \ifdefined\printbibliography
     \begin{refsection}
       \nocite{*}
       \newrefcontext[sorting=ydnt]% most recent first
-      \printbibliography[keyword={me},heading=subbibliography,title={},
-                         env=njitpubs]
+      \printbibliography[keyword={me},heading=none,env=njitpubs]
     \end{refsection}
   \fi
 }
@@ -2129,18 +2116,18 @@
           {
             \__njit_lint_if_trigger:nT {##1}
               {
-            \str_set_eq:NN \l__njit_lint_test_str \l__njit_lint_str
-            \str_if_eq:nnT {##1} { hardref }
-              { \regex_replace_all:NnN \c__njit_lint_otherref_regex { } \l__njit_lint_test_str }
-            \regex_match:cVT { c__njit_lint_##1_regex } \l__njit_lint_test_str
-              {
-                \iow_now:Nx \njit@prob@out
+                \str_set_eq:NN \l__njit_lint_test_str \l__njit_lint_str
+                \str_if_eq:nnT {##1} { hardref }
+                  { \regex_replace_all:NnN \c__njit_lint_otherref_regex { } \l__njit_lint_test_str }
+                \regex_match:cVT { c__njit_lint_##1_regex } \l__njit_lint_test_str
                   {
-                    S || \l__njit_lint_file_tl | \int_use:N \l__njit_lint_line_int |
-                    \use:c { njit@lintmsg@##1 }
+                    \iow_now:Nx \njit@prob@out
+                      {
+                        S || \l__njit_lint_file_tl | \int_use:N \l__njit_lint_line_int |
+                        \use:c { njit@lintmsg@##1 }
+                      }
+                    \int_gincr:N \g__njit_lint_found_int
                   }
-                \int_gincr:N \g__njit_lint_found_int
-              }
               }
           }
       }

@@ -93,6 +93,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 
 ```
 ├── readme.md               # This file
+├── .github/workflows/      # Builds the guide and quick reference PDFs on GitHub
 ├── LICENSE                 # LaTeX Project Public License notice
 ├── njit_thesis.cls         # Class file: the NJIT formatting rules
 ├── packages.tex            # Packages and citation style
@@ -145,7 +146,7 @@ Every `.tex` file starts with `% !TEX root = main.tex`, which tells TeXShop (and
 
 ## Template Version
 
-The date in the `\ProvidesClass` line near the top of `njit_thesis.cls` is the template's version. The class writes it into each PDF's document properties, so anyone can see which version of the template a thesis was made with, without knowing LaTeX: in Adobe Acrobat Reader choose **File > Properties** and look at **Application**; in macOS Preview choose **Tools > Show Inspector** and look at **Content creator**; on the command line, run `pdfinfo main.pdf` and look at **Creator**. It reads, for example, "LaTeX with the NJIT thesis template, version 2026/11/11". Maintainers: change the date in `\def\njit@version` whenever you release a new version. Attach both `guide/NJIT-Thesis-Guide.pdf` and `guide/NJIT-Thesis-Quick-Reference.pdf` to each release; build the guide first, because the quick reference reads its section numbers.
+The date in the `\def\njit@version` line near the top of `njit_thesis.cls` is the template's version; the class also prints it in the log. The class writes it into each PDF's document properties, so anyone can see which version of the template a thesis was made with, without knowing LaTeX: in Adobe Acrobat Reader choose **File > Properties** and look at **Application**; in macOS Preview choose **Tools > Show Inspector** and look at **Content creator**; on the command line, run `pdfinfo main.pdf` and look at **Creator**. It reads, for example, "LaTeX with the NJIT thesis template, version 2026/12/12". Maintainers: change the date in `\def\njit@version` whenever you release a new version. Publishing a release on GitHub runs the workflow in `.github/workflows/build-pdfs.yml`, which builds `guide/NJIT-Thesis-Guide.pdf` and then `guide/NJIT-Thesis-Quick-Reference.pdf` (the quick reference reads the guide's section numbers, so the guide comes first) and attaches both to the release. Every push to `main` builds them too, as a downloadable artifact of the workflow run.
 
 ---
 

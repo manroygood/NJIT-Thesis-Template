@@ -1,4 +1,9 @@
 % !TEX root = main.tex
+% PACKAGES AND CITATION STYLE (included via \input{packages} in main.tex)
+%
+% Add the packages your research needs here, before the hyperref line near
+% the end. Appendix C of the guide explains every package and option below.
+
 \usepackage[T1]{fontenc}
 
 % Table and alignment packages
@@ -64,14 +69,17 @@
 % The \color commands in \lstset below depend on the xcolor package, which is
 % loaded by the class file.
 \usepackage{listings}
-\lstset{basicstyle=\ttfamily\small, numbers=none}
-\lstset{language=matlab,%
-    breaklines=true,%
-    keywordstyle=\color{blue},%
-    identifierstyle=\color{black},%
-    showstringspaces=false,
-    emph=[1]{if,for,end,break},emphstyle=[1]\color{red!75!black}, %some words to emphasize (dark red, for contrast)
-    commentstyle=\color{green!40!black}% dark green stays readable when printed
+\lstset{
+  basicstyle=\ttfamily\small,
+  numbers=none,
+  language=matlab,
+  breaklines=true,
+  keywordstyle=\color{blue},
+  identifierstyle=\color{black},
+  showstringspaces=false,
+  emph=[1]{if,for,end,break},
+  emphstyle=[1]\color{red!75!black}, % words to emphasize (dark red, for contrast)
+  commentstyle=\color{green!40!black} % dark green stays readable when printed
 }
 
 %% Bibliography (BibLaTeX with Biber backend)
@@ -121,11 +129,6 @@
 \usepackage[style=numeric,% <-- your citation style
   backend=biber,doi=false,url=false,defernums=true,sortcites=true,%
   isbn=false,giveninits=true]{biblatex}
-
-
-\defbibheading{subbibliography}[\refname]{%
-	{\normalfont\large\bfseries}%
-}
 
 % Clickable links. hyperref turns every cross-reference, citation, and Table
 % of Contents entry into a link, and adds bookmarks to the PDF. The option
