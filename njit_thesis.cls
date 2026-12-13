@@ -39,7 +39,7 @@
 % YYYY/MM/DD. Change it whenever a new version is released. It is printed in
 % the log and stored in the PDF's document properties (see \njit@pdfinfo),
 % so the GSO can tell which version of the template a student used.
-\def\njit@version{2026/11/17}
+\def\njit@version{2026/12/12}
 \ProvidesClass{njit_thesis}[\njit@version\space NJIT Dissertation LaTeX class]
 
 % =============================================================
