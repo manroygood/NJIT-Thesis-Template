@@ -2281,6 +2281,12 @@
 \cs_new_protected:Npn \__njit_prob_typeset:n #1
   {
     \tl_set:Nn \l__njit_prob_tmp_tl {#1}
+    % Command names, with any arguments typed after them in the message
+    % (\textbf{...}, \documentclass[final]), and \[ \] \( \), in typewriter type
+    \regex_replace_all:nnN
+      { \\ ( [A-Za-z]+ \*? | [\[\]()] ) ( (?: \{ [^\}]* \} | \[ [^\]]* \] )* ) }
+      { \c{penalty} 0 \c{texttt} \cB\{ \c{textbackslash} \1 \2 \cE\} }
+      \l__njit_prob_tmp_tl
     \tl_replace_all:Nxn \l__njit_prob_tmp_tl { \c_backslash_str } { \penalty 0 \textbackslash }
     \tl_replace_all:Nxn \l__njit_prob_tmp_tl { ` } { \textasciigrave }
     \tl_replace_all:Nxn \l__njit_prob_tmp_tl { ' } { \textquotesingle }
@@ -2389,25 +2395,26 @@
       }
   }
 
-% Hints for common messages
+% Hints for common messages. \njit@cs{name} prints \name in typewriter type.
 \__njit_prob_hint:nn { Token\ not\ allowed\ in\ a\ PDF\ string }
   { Math~or~a~command~in~a~heading:~give~the~PDF~bookmark~plain~text~with~
-    \string\texorpdfstring\{\$M(s)\$\}\{M(s)\}. }
+    \njit@cs{texorpdfstring\{\$M(s)\$\}\{M(s)\}}. }
 \__njit_prob_hint:nn { Reference\ .*\ undefined }
-  { No~\string\label{}~with~this~name:~check~the~spelling,~or~add~the~\string\label. }
+  { No~\njit@cs{label}~with~this~name:~check~the~spelling,~or~add~the~\njit@cs{label}. }
 \__njit_prob_hint:nn { Citation\ .*\ undefined }
   { This~key~is~not~in~references.bib,~or~Biber~has~not~run~yet. }
 \__njit_prob_hint:nn { multiply\ defined }
-  { Two~\string\label{}~commands~use~the~same~name;~rename~one~of~them. }
+  { Two~\njit@cs{label}~commands~use~the~same~name;~rename~one~of~them. }
 \__njit_prob_hint:nn { already\ defined }
-  { A~\string\newcommand{}~or~\string\newtheorem{}~uses~a~name~that~is~already~taken:~choose~another~name. }
+  { A~\njit@cs{newcommand}~or~\njit@cs{newtheorem}~uses~a~name~that~is~already~taken:~choose~another~name. }
 \__njit_prob_hint:nn { ended\ by\ \\end\{document\} }
-  { An~environment~is~opened~with~\string\begin{}~but~never~closed~with~\string\end. }
+  { An~environment~is~opened~with~\njit@cs{begin}~but~never~closed~with~\njit@cs{end}. }
 \__njit_prob_hint:nn { Unbalanced\ groups\ or\ invalid\ nesting }
   { Usually~a~quotation~started~with~"~and~never~closed;~see~the~quotation~item~below. }
 \__njit_prob_hint:nn { float\ specifier\ changed }
   { Leave~out~the~placement~option~or~use~[htbp]. }
 \ExplSyntaxOff
+\def\njit@cs#1{\texttt{\textbackslash#1}}
 \definecolor{njit@probred}{rgb}{0.75,0,0}
 \definecolor{njit@probgray}{gray}{0.35}
 
