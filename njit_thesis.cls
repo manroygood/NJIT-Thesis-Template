@@ -2182,7 +2182,7 @@
 \njit@lintmsg{noindent}{\string\noindent: the template indents paragraphs and sets the first line after a heading flush left as the GSO requires. Delete it (Guide, Let the Template Do the Formatting).}
 \njit@lintmsg{vspace}{Manual vertical space (\string\vspace, \string\bigskip, ...): the template spaces headings, paragraphs, and floats as the GSO requires. Delete it.}
 \njit@lintmsg{newpage}{Manual page break (\string\newpage, \string\clearpage): chapters already start on a new page, and floats find their own place. Delete it.}
-\njit@lintmsg{eqnarray}{eqnarray puts too much space around the = sign. Use align (or align* ) from amsmath.}
+\njit@lintmsg{eqnarray}{eqnarray puts too much space around the = sign. Use align (or align*) from amsmath.}
 \njit@lintmsg{oldfont}{Old font command (\string\bf, \string\it, \string\rm, \string\cal, ...) from LaTeX 2.09. Use \string\textbf{...}, \string\emph{...}, \string\textrm{...}, \string\mathcal{...}.}
 \njit@lintmsg{def}{\string\def\space silently replaces any command of the same name, including LaTeX's own. Use \string\newcommand, which stops with an error if the name is taken.}
 \njit@lintmsg{counters}{Manual numbering (\string\setcounter, \string\renewcommand{\string\the...}): the template numbers chapters, appendices, equations, figures, and tables. Delete it.}
@@ -2286,6 +2286,15 @@
     \regex_replace_all:nnN
       { \\ ( [A-Za-z]+ \*? | [\[\]()] ) ( (?: \{ [^\}]* \} | \[ [^\]]* \] )* ) }
       { \c{penalty} 0 \c{texttt} \cB\{ \c{textbackslash} \1 \2 \cE\} }
+      \l__njit_prob_tmp_tl
+    % Names of environments (eqnarray, align*, ...) in typewriter type too
+    \regex_replace_all:nnN
+      { ( \A | [^A-Za-z\\] )
+        ( (?: eqnarray | alignat | align | flalign | equation | gather | multline
+            | verbatim | lstlisting | algorithmic | algorithm | itemize
+            | enumerate | longtable | tabularx | tabular ) \*? )
+        ( [^A-Za-z] | \Z ) }
+      { \1 \c{texttt} \cB\{ \2 \cE\} \3 }
       \l__njit_prob_tmp_tl
     \tl_replace_all:Nxn \l__njit_prob_tmp_tl { \c_backslash_str } { \penalty 0 \textbackslash }
     \tl_replace_all:Nxn \l__njit_prob_tmp_tl { ` } { \textasciigrave }
