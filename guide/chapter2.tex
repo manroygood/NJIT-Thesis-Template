@@ -34,7 +34,7 @@ An NJIT dissertation consists of three primary divisions: the preliminary front 
 
 \item \textbf{Dedication} (optional): A brief personal dedication. Centered and formatted with single spacing. Written in \texttt{dedication.tex}.
 
-\item \textbf{Acknowledgments}: Formal recognition of academic guidance, committee assistance, grant funding and financial support, technical and administrative assistance, and personal gratitude, followed by a final paragraph describing any use of artificial intelligence (AI) tools (GSO, December 2026): which tools you used and what you used them for. Written in \texttt{acknowledgment.tex}. The command \verb+\initthesis+ in \texttt{main.tex} prints all of the pages from the Abstract to this one, in this order. (Behind the scenes it calls \verb+\makeabstract+, \verb+\maketitle+, and so on, one command per page.)
+\item \textbf{Acknowledgments}: Formal recognition of academic guidance, committee assistance, grant funding and financial support, technical and administrative assistance, and personal gratitude. If you used artificial intelligence (AI) tools, the final paragraph must say where in the document their use is described (\cref{sec:ai-rules}). Written in \texttt{acknowledgment.tex}. The command \verb+\initthesis+ in \texttt{main.tex} prints all of the pages from the Abstract to this one, in this order. (Behind the scenes it calls \verb+\makeabstract+, \verb+\maketitle+, and so on, one command per page.)
 
 \item \textbf{Table of Contents}: Lists the chapters, their sections (X.x) and subsections (X.x.x), the References, and the appendices, with dot leaders connecting titles to page numbers. It starts at Chapter~1: the front matter and the lists that follow the Table of Contents are not included (GSO). Generated automatically by \verb+\tableofcontents+.
 
@@ -55,6 +55,20 @@ An NJIT dissertation consists of three primary divisions: the preliminary front 
 
 \item \textbf{Appendices}: Supplementary mathematical proofs, data tables, or algorithm listings. NJIT enforces a strict rule: if there is only a \textbf{single appendix}, it must be labeled \textbf{APPENDIX} (without a letter like "A"). If there are \textbf{multiple appendices}, they must be numbered \textbf{APPENDIX A}, \textbf{APPENDIX B}, etc. This template fully automates both cases; \cref{app:appendixA} explains how, and what material belongs in an appendix. If you upload supplementary files to ProQuest, such as videos, data sets, or software archives, list them in the last appendix (GSO). Short sections of text, such as computer code, can be included there as well. \texttt{supplementary.tex} shows how to list the files, and produces \cref{app:supplementary} of this guide.
 \end{itemize}
+
+\section{Disclosing the Use of AI Tools}
+\label{sec:ai-rules}
+
+The GSO's rules on the use of artificial intelligence (AI) tools are, in its own words:
+\begin{quote}
+\begin{itemize}
+\item For the use of AI in MS thesis or PhD dissertation research, NJIT students must seek guidance from their thesis or dissertation advisor and committee.
+\item Students who use AI tools at any stage of developing their MS thesis or PhD dissertation, including for the preparation or revision of text or illustrations (e.g., figures, tables, still images, or videos), must disclose such use in the Acknowledgements section of their document. The final paragraph of the Acknowledgements section must identify the specific location(s) in the document where details of AI use are provided. A separate chapter or a dedicated section within the Introduction chapter must identify the AI tool(s) used and describe how each tool contributed to the development of the document.
+\end{itemize}
+\end{quote}
+These rules are new and may change. Check the GSO's thesis and dissertation page, \url{https://www.njit.edu/graduatestudies/thesis.php}, for up-to-date information.
+
+The starter document shows one way to follow them. The last paragraph of \texttt{acknowledgment.tex} points, with \verb+\cref+, to a section of \texttt{chapter1.tex} titled ``Use of AI Tools'', where you name each tool and describe how it contributed. If you prefer a separate chapter, move the text there and point to that chapter instead. If you did not use any AI tools, delete both the paragraph and the section. This guide does the same: its Acknowledgments end with a paragraph that points to \cref{sec:ai-guide}, which describes how AI was used to prepare the template and this guide.
 
 \section{What the Template Does for You}
 \label{sec:template-does}
