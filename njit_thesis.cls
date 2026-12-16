@@ -1300,15 +1300,35 @@
 
 % Cross-references to appendices. cleveref (loaded in packages.tex) is
 % meant to call a chapter after \appendix an "Appendix", and a section in
-% it a "subappendix" (named "Section" in packages.tex). Since LaTeX 2024,
-% LaTeX's own fix for cleveref records every \label from the counter's
-% name, so \cref printed "Chapter B" for Appendix B. \crefalias tells
-% both versions of the code which name to use.
+% it a "subappendix". Since LaTeX 2024, LaTeX's own fix for cleveref
+% records every \label from the counter's name, so \cref printed
+% "Chapter B" for Appendix B. \crefalias tells both versions of the code
+% which name to use. With several appendices, \cref prints "Appendix A"
+% for an appendix and "Appendix A.2" for a section in it (cleveref's
+% default names). With a single appendix (\oneappendix), \cref prints
+% "the Appendix", since its heading has no letter, and "Section A.2" for
+% a section in it.
 \def\njit@crefappendix{%
   \ifdefined\crefalias
     \crefalias{chapter}{appendix}%
     \crefalias{section}{subappendix}%
     \crefalias{subsection}{subsubappendix}%
+  \fi}
+\def\njit@crefoneappendix{%
+  \ifdefined\crefalias
+    \crefalias{chapter}{oneappendix}%
+    \crefalias{section}{section}%
+    \crefalias{subsection}{subsection}%
+  \fi}
+% The format for "the Appendix" (#2 and #3 start and end the link). Set at
+% the start of the document, unless packages.tex sets its own.
+\AtBeginDocument{%
+  \ifdefined\crefformat
+    \@ifundefined{cref@oneappendix@format}{%
+      \crefformat{oneappendix}{the~#2Appendix#3}%
+      \Crefformat{oneappendix}{The~#2Appendix#3}%
+      \crefname{oneappendix}{Appendix}{Appendices}%
+      \Crefname{oneappendix}{Appendix}{Appendices}}{}%
   \fi}
 
 % For multiple appendices: \appendix then \chapter{Title}, lettered A, B, ...
@@ -1329,7 +1349,7 @@
   \par
   \njit@checktitle{oneappendix}{#1}%
   \njit@appendixtrue
-  \njit@crefappendix
+  \njit@crefoneappendix
   \gdef\@chapapp{\appendixname}%
   \gdef\thechapter{\@Alph\c@chapter}%
   \clearpage

@@ -140,6 +140,6 @@
 % "Figure 4.1". Must be loaded after hyperref.
 \usepackage[capitalise,noabbrev]{cleveref}
 \crefname{subsection}{Subsection}{Subsections}
-% Sections inside an appendix are still "Section C.1", not "Appendix C.1"
-\crefname{subappendix}{Section}{Sections}
-\crefname{subsubappendix}{Subsection}{Subsections}
+% Appendices (set by the class): with several appendices, \cref prints
+% "Appendix A" and, for a section in it, "Appendix A.2"; with a single
+% appendix, "the Appendix" and "Section A.2".
